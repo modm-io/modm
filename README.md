@@ -76,6 +76,7 @@ git clone --recurse-submodules --jobs 8 https://github.com/modm-io/modm.git
 	- [FatFS][] and [Petit FatFS][]: FAT/exFAT filesystems.
 	- [FreeRTOS][] and [FreeRTOS+TCP][] operating system.
 	- [LVGL][]: Embedded Graphics Library.
+	- [lwIP][]: Lightweight TCP/IP stack.
 	- [Nanopb][]: Embedded Protocol Buffers.
 	- [nlohmann JSON][]: Header-only JSON library.
 	- [o1heap][]: Constant-time memory allocator.
@@ -1257,6 +1258,7 @@ and [many more contributors][contributors].
 [printf]:          https://github.com/eyalroz/printf
 [Nanopb]:          https://github.com/nanopb/nanopb
 [LVGL]:            https://lvgl.io
+[lwIP]:            https://savannah.nongnu.org/projects/lwip/
 [RTT]:             https://kb.segger.com/RTT
 [Eigen]:           https://libeigen.gitlab.io
 [o1heap]:          https://github.com/pavel-kirienko/o1heap

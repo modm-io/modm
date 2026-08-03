@@ -1,0 +1,144 @@
+/*
+ * Copyright (c) 2026, Kaelin Laundry
+ *
+ * This file is part of the modm project.
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+#ifndef MODM_LWIPOPTS_H
+#define MODM_LWIPOPTS_H
+
+#define NO_SYS                          1
+#define SYS_LIGHTWEIGHT_PROT            0
+#define LWIP_IPV4                       1
+#define LWIP_ARP                        1
+#define LWIP_ETHERNET                   1
+#define LWIP_CALLBACK_API               1
+#define LWIP_NETCONN                    0
+#define LWIP_SOCKET                     0
+#define LWIP_NETIF_API                  0
+
+// Application overrides are included before optional protocol defaults.
+#if __has_include(<lwipopts_local.h>)
+#	include <lwipopts_local.h>
+#endif
+
+#ifndef MEM_ALIGNMENT
+#define MEM_ALIGNMENT                   {{lwip_mem_alignment}}
+#endif
+#ifndef MEM_SIZE
+#define MEM_SIZE                        (32 * 1024)
+#endif
+#ifndef TCP_MSS
+#define TCP_MSS                         1460
+#endif
+#ifndef TCP_SND_BUF
+#define TCP_SND_BUF                     (4 * TCP_MSS)
+#endif
+#ifndef TCP_LISTEN_BACKLOG
+#define TCP_LISTEN_BACKLOG              1
+#endif
+
+#ifndef LWIP_IPV6
+#define LWIP_IPV6                       0
+#endif
+#ifndef LWIP_ICMP
+#define LWIP_ICMP                       1
+#endif
+#ifndef LWIP_RAW
+#define LWIP_RAW                        0
+#endif
+#ifndef LWIP_UDP
+#define LWIP_UDP                        1
+#endif
+#ifndef LWIP_TCP
+#define LWIP_TCP                        1
+#endif
+#ifndef LWIP_DHCP
+#define LWIP_DHCP                       0
+#endif
+#ifndef LWIP_AUTOIP
+#define LWIP_AUTOIP                     0
+#endif
+#ifndef LWIP_DNS
+#define LWIP_DNS                        0
+#endif
+#ifndef LWIP_IGMP
+#define LWIP_IGMP                       0
+#endif
+
+#ifndef LWIP_NETIF_LINK_CALLBACK
+#define LWIP_NETIF_LINK_CALLBACK        0
+#endif
+#ifndef LWIP_NETIF_STATUS_CALLBACK
+#define LWIP_NETIF_STATUS_CALLBACK      0
+#endif
+
+#ifndef IP_FRAG
+#define IP_FRAG                         {{ 1 if lwip_ip_fragmentation else 0 }}
+#endif
+#ifndef IP_REASSEMBLY
+#define IP_REASSEMBLY                   1
+#endif
+
+#ifndef MODM_LWIP_CHECKSUM_HARDWARE
+%% if lwip_checksum == "hardware"
+#define MODM_LWIP_CHECKSUM_HARDWARE     1
+%% else
+#define MODM_LWIP_CHECKSUM_HARDWARE     0
+%% endif
+#endif
+#ifndef LWIP_CHECKSUM_CTRL_PER_NETIF
+#define LWIP_CHECKSUM_CTRL_PER_NETIF    1
+#endif
+// Keep software checksum implementations compiled. Per-netif flags select
+// hardware offload and temporarily restore RX checks for unchecked frames.
+#ifndef CHECKSUM_GEN_IP
+#define CHECKSUM_GEN_IP                 1
+#endif
+#ifndef CHECKSUM_GEN_UDP
+#define CHECKSUM_GEN_UDP                1
+#endif
+#ifndef CHECKSUM_GEN_TCP
+#define CHECKSUM_GEN_TCP                1
+#endif
+#ifndef CHECKSUM_GEN_ICMP
+#define CHECKSUM_GEN_ICMP               1
+#endif
+#ifndef CHECKSUM_CHECK_IP
+#define CHECKSUM_CHECK_IP               1
+#endif
+#ifndef CHECKSUM_CHECK_UDP
+#define CHECKSUM_CHECK_UDP              1
+#endif
+#ifndef CHECKSUM_CHECK_TCP
+#define CHECKSUM_CHECK_TCP              1
+#endif
+#ifndef CHECKSUM_CHECK_ICMP
+#define CHECKSUM_CHECK_ICMP             1
+#endif
+#ifndef CHECKSUM_GEN_ICMP6
+#define CHECKSUM_GEN_ICMP6              1
+#endif
+#ifndef CHECKSUM_CHECK_ICMP6
+#define CHECKSUM_CHECK_ICMP6            1
+#endif
+#ifndef LWIP_CHECKSUM_ON_COPY
+#define LWIP_CHECKSUM_ON_COPY           0
+#endif
+
+#if MODM_LWIP_CHECKSUM_HARDWARE && IP_FRAG
+#error "Hardware checksum mode does not support outgoing IPv4 fragmentation"
+#endif
+
+// Statistics and debug output are off by default. Enable them in
+// <lwipopts_local.h> or with the modm:build:cppdefines collector, e.g.
+// LWIP_STATS=1, LWIP_DEBUG=1 and TCP_DEBUG=LWIP_DBG_ON for lwIP's opt.h.
+#ifndef LWIP_STATS
+#define LWIP_STATS                      0
+#endif
+
+#endif // MODM_LWIPOPTS_H
