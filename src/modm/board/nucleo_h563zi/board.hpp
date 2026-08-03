@@ -198,6 +198,7 @@ namespace eth
 {
 /// @ingroup modm_board_nucleo_h563zi
 /// @{
+static constexpr uint32_t PhyAddress = 0;
 using RefClk = GpioA1;
 using Mdio = GpioA2;
 using Mdc = GpioC1;
@@ -207,6 +208,15 @@ using Rxd1 = GpioC5;
 using TxEn = GpioG11;
 using Txd0 = GpioG13;
 using Txd1 = GpioB15;
+
+/// Connects the RMII pins to the Ethernet MAC `Port`
+template< class Port >
+inline void
+connect()
+{
+	Port::template connect<RefClk::Rmiirefclk, Mdc::Mdc, Mdio::Mdio, CrsDv::Rmiicrsdv, TxEn::Rmiitxen,
+						  Txd0::Rmiitxd0, Txd1::Rmiitxd1, Rxd0::Rmiirxd0, Rxd1::Rmiirxd1>();
+}
 /// @}
 }
 
