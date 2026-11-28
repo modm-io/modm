@@ -1,0 +1,19 @@
+<library>
+  <extends>modm:black-pill-f411</extends>
+  <!-- <extends>modm:black-pill-f401</extends> -->
+  <!-- <extends>modm:weact-g0b1cb</extends> -->
+  <!-- <extends>modm:weact-u585ci</extends> -->
+  <options>
+    <option name="modm:ext:tinyusb:config">device.dfu_rt,device.ncm</option>
+    <!-- CDC-ECM and RNDIS instead of CDC-NCM -->
+    <!-- <option name="modm:ext:tinyusb:config">device.dfu_rt,device.ecm_rndis</option> -->
+  </options>
+  <modules>
+    <module>modm:build:scons</module>
+    <module>modm:ext:tinyusb</module>
+    <module>modm:ext:lwip</module>
+    <module>modm:ext:printf</module>
+    <module>modm:platform:sysboot</module>
+    <module>modm:processing:timer</module>
+  </modules>
+</library>

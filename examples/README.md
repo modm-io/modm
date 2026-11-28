@@ -173,6 +173,7 @@ We have hundreds of examples, here are some of our favorite ones:
 - External libraries:
 [TinyUSB CDC and MSC](https://github.com/modm-io/modm/tree/develop/examples/ext/usb),
 [TinyUSB DFU](https://github.com/modm-io/modm/tree/develop/examples/ext/usb_dfu),
+[TinyUSB network device with lwIP](https://github.com/modm-io/modm/tree/develop/examples/ext/usb_network),
 [FreeRTOS](https://github.com/modm-io/modm/tree/develop/examples/ext/freertos),
 [ETL](https://github.com/modm-io/modm/tree/develop/examples/ext/etl).
 <!--/checkrepourls-->
