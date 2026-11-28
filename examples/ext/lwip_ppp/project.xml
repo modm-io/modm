@@ -1,0 +1,9 @@
+<library>
+  <extends>modm:nucleo-g474re</extends>
+  <modules>
+    <module>modm:build:scons</module>
+    <module>modm:ext:lwip</module>
+    <module>modm:ext:printf</module>
+    <module>modm:platform:uart:2</module>
+  </modules>
+</library>
