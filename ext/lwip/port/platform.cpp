@@ -9,6 +9,8 @@
  */
 
 #include <modm/architecture/interface/assert.hpp>
+#include <modm/architecture/interface/clock.hpp>
+#include <modm/architecture/utils.hpp>
 #if __has_include(<modm/debug/logger.hpp>)
 #	include <modm/debug/logger.hpp>
 #	define MODM_LWIP_HAS_LOGGER 1
@@ -44,4 +46,16 @@ modm_lwip_assert_fail(const char* message, const char* file, int line)
 	(void) message; (void) file;
 	modm_assert(false, "lwip.assert", "", line);
 #endif
+}
+
+extern "C" modm_weak unsigned long
+modm_lwip_rand()
+{
+	// xorshift32, seeded from the microsecond clock on first use
+	static uint32_t state{0};
+	if (state == 0) state = modm::chrono::micro_clock::now().time_since_epoch().count() | 1;
+	state ^= state << 13;
+	state ^= state >> 17;
+	state ^= state << 5;
+	return state;
 }

@@ -10,6 +10,8 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 # -----------------------------------------------------------------------------
 
+from pathlib import Path
+
 def init(module):
     module.name = ":ext:lwip"
     module.description = """
@@ -27,6 +29,10 @@ the application include path. For example:
 #define TCP_SND_BUF     (8 * TCP_MSS)
 #define LWIP_DHCP       1
 ```
+
+The mDNS responder (`LWIP_MDNS_RESPONDER`, `<lwip/apps/mdns.h>`) and PPP over
+serial (`PPP_SUPPORT` and `PPPOS_SUPPORT`, `<netif/ppp/pppos.h>`) are compiled
+too and are enabled the same way.
 
 Statistics and debug output are off by default. Enable them in
 `<lwipopts_local.h>` or with the `modm:build:cppdefines` collector, lwIP prints
@@ -105,5 +111,6 @@ def build(env):
         "core/ipv6/icmp6.c", "core/ipv6/inet6.c", "core/ipv6/ip6.c",
         "core/ipv6/ip6_addr.c", "core/ipv6/ip6_frag.c", "core/ipv6/mld6.c",
         "core/ipv6/nd6.c", "netif/ethernet.c",
-    ]:
+        "apps/mdns/mdns.c", "apps/mdns/mdns_domain.c", "apps/mdns/mdns_out.c",
+    ] + ["netif/ppp/" + p.name for p in Path(localpath("lwip/src/netif/ppp")).glob("*.c")]:
         env.copy("lwip/src/" + source, source)

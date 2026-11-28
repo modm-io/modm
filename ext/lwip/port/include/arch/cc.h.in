@@ -22,6 +22,7 @@ void modm_lwip_single_thread_acquire(void);
 void modm_lwip_single_thread_release(void);
 void modm_lwip_assert_core_locked(void);
 void modm_lwip_assert_not_interrupt(void);
+unsigned long modm_lwip_rand(void);
 
 #ifdef __cplusplus
 }
@@ -37,5 +38,8 @@ void modm_lwip_assert_not_interrupt(void);
 // Without fibers lwIP runs in the main loop and only must not be called from an interrupt
 #define LWIP_ASSERT_CORE_LOCKED() modm_lwip_assert_not_interrupt()
 %% endif
+// Used by mDNS, PPP and TCP port selection. Not cryptographically secure,
+// override the weak modm_lwip_rand() with a hardware RNG where available.
+#define LWIP_RAND() ((u32_t) modm_lwip_rand())
 
 #endif // MODM_LWIP_ARCH_CC_H

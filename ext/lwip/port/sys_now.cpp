@@ -17,3 +17,10 @@ sys_now(void)
 {
 	return static_cast<u32_t>(modm::Clock::now().time_since_epoch().count());
 }
+
+extern "C" u32_t
+sys_jiffies(void)
+{
+	// Only used by PPP to seed its magic numbers
+	return static_cast<u32_t>(modm::chrono::micro_clock::now().time_since_epoch().count());
+}
