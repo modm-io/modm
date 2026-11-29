@@ -337,6 +337,15 @@ public:
 %% endif
 
 			auto isr { ControlHal::getInterruptFlags() };
+			// only clear the flags read here before calling the handlers,
+			// otherwise interrupts that occur while inside the handler could be discarded
+%% if dmaType in ["stm32-channel-request", "stm32-channel", "stm32-mux"]
+			ControlHal::clearInterruptFlags(InterruptFlags((isr >> (uint32_t(ChannelID) * 4)) &
+					(uint32_t(InterruptFlags::All) & ~uint32_t(InterruptFlags::Global))), ChannelID);
+%% elif dmaType in ["stm32-stream-channel", "stm32-mux-stream"]
+			ControlHal::clearInterruptFlags(InterruptFlags((isr >> FlagOffsetLut[uint32_t(ChannelID)]) &
+					uint32_t(InterruptFlags::All)), ChannelID);
+%% endif
 			if (isr & TE_Flag) {
 				disable();
 				if (transferError)
@@ -348,8 +357,6 @@ public:
 			if (transferComplete and (isr & TC_Flag)) {
 				transferComplete();
 			}
-
-			ControlHal::clearInterruptFlags(InterruptFlags::Global, ChannelID);
 		}
 
 		/**
