@@ -378,7 +378,7 @@ private:
 				modm::delay_us(1);
 				// Wait until the initialization mode is entered.
 			}
-			modm_assert(deadlockPreventer > 0, "can.init", "timeout expired");
+			modm_assert(deadlockPreventer >= 0, "can.init", "timeout expired");
 			Regs()->MCAN_CCCR |= MCAN_CCCR_CCE;
 		}
 
