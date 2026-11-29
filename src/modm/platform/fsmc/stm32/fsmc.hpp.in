@@ -191,10 +191,10 @@ namespace modm
 				enableRegion(Region region, bool enable = true)
 				{
 					if (enable) {
-						{{ FMC }}_Bank1->BTCR[region] |= {{ FMC }}_{{ BCRx }}_MBKEN;
+						{{ FMC }}_Bank1->BTCR[region*2] |= {{ FMC }}_{{ BCRx }}_MBKEN;
 					}
 					else {
-						{{ FMC }}_Bank1->BTCR[region] &= ~{{ FMC }}_{{ BCRx }}_MBKEN;
+						{{ FMC }}_Bank1->BTCR[region*2] &= ~{{ FMC }}_{{ BCRx }}_MBKEN;
 					}
 
 				}
@@ -223,12 +223,13 @@ namespace modm
 				enableAsynchronousWait(Region region,
 						WaitPolarity polarity = WAIT_LOW_ACTIVE)
 				{
-					uint32_t btcr = {{ FMC }}_{{ BCRx }}_ASYNCWAIT;
+					uint32_t btcr = {{ FMC }}_Bank1->BTCR[region*2] & ~{{ FMC }}_{{ BCRx }}_WAITPOL;
+					btcr |= {{ FMC }}_{{ BCRx }}_ASYNCWAIT;
 					if (polarity != WAIT_LOW_ACTIVE)
 					{
 						btcr |= {{ FMC }}_{{ BCRx }}_WAITPOL;
 					}
-					{{ FMC }}_Bank1->BTCR[region] = btcr;
+					{{ FMC }}_Bank1->BTCR[region*2] = btcr;
 				}
 
 				/**
