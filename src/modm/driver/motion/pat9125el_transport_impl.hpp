@@ -9,7 +9,7 @@
  */
 // ----------------------------------------------------------------------------
 
-#ifndef MODM_PAT9125EL_HPP
+#ifndef MODM_PAT9125EL_TRANSPORT_HPP
 #	error  "Don't include this file directly, use 'pat9125el_transport.hpp' instead!"
 #endif
 
