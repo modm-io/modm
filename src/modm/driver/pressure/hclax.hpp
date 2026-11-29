@@ -48,7 +48,7 @@ struct hclax
 		{
 			// Full scale span is 0x6666, with offset 0x0666
 			uint16_t *rData = reinterpret_cast<uint16_t*>(data);
-			uint16_t pressure = modm::fromBigEndian(*rData) - 0x0666;
+			int32_t pressure = int32_t(modm::fromBigEndian(*rData)) - 0x0666;
 			return float(pressure) / 0x6666;
 		}
 
