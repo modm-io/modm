@@ -33,3 +33,20 @@ PidTest::testCreation()
 
 	controller.getValue();
 }
+
+void
+PidTest::testErrorSumLimit()
+{
+	// integral limited to 200, not 200 * ScaleFactor
+	modm::Pid<int16_t, 10> scaled(0.f, 1.f, 0.f, 200, 30000);
+	for (int ii = 0; ii < 5; ii++) scaled.update(100);
+	TEST_ASSERT_EQUALS(scaled.getErrorSum(), 200);
+	TEST_ASSERT_EQUALS(scaled.getValue(), 200);
+
+	// the sum is limited before it can overflow
+	modm::Pid<int16_t> pid(0.f, 1.f, 0.f, 30000, 32767);
+	pid.update(20000);
+	pid.update(20000);
+	TEST_ASSERT_EQUALS(pid.getErrorSum(), 30000);
+	TEST_ASSERT_EQUALS(pid.getValue(), 30000);
+}

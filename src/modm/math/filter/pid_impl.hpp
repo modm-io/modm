@@ -22,7 +22,7 @@ constexpr modm::Pid<T, ScaleFactor>::Parameter::Parameter(
 	kp(static_cast<T>(kp * ScaleFactor)),
 	ki(static_cast<T>(ki * ScaleFactor)),
 	kd(static_cast<T>(kd * ScaleFactor)),
-	maxErrorSum(static_cast<T>(maxErrorSum * ScaleFactor)),
+	maxErrorSum(maxErrorSum),
 	maxOutput(maxOutput)
 {
 }
@@ -68,13 +68,14 @@ modm::Pid<T, ScaleFactor>::update(const T& input, bool externalLimitation)
 {
 	bool limitation = externalLimitation;
 
-	T tempErrorSum = errorSum + input;
-	if (tempErrorSum > this->parameter.maxErrorSum) {
-		tempErrorSum = this->parameter.maxErrorSum;
+	WideType wideErrorSum = static_cast<WideType>(errorSum) + input;
+	if (wideErrorSum > this->parameter.maxErrorSum) {
+		wideErrorSum = this->parameter.maxErrorSum;
 	}
-	else if (tempErrorSum < -this->parameter.maxErrorSum) {
-		tempErrorSum = -this->parameter.maxErrorSum;
+	else if (wideErrorSum < -this->parameter.maxErrorSum) {
+		wideErrorSum = -this->parameter.maxErrorSum;
 	}
+	const T tempErrorSum = static_cast<T>(wideErrorSum);
 
 	WideType tmp = 0;
 	tmp += static_cast<WideType>(this->parameter.kp) * input;

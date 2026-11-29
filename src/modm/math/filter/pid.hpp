@@ -87,7 +87,7 @@ namespace modm
 
 			constexpr void
 			setMaxErrorSum(float maxErrorSum) {
-				this->maxErrorSum = static_cast<T>(maxErrorSum * ScaleFactor);
+				this->maxErrorSum = static_cast<T>(maxErrorSum);
 			}
 
 		private:
