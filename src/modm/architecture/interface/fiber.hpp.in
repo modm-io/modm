@@ -148,9 +148,11 @@ poll_for(std::chrono::duration<Rep, Period> sleep_duration, Function &&condition
 							  std::chrono::duration<Rep, std::milli>>,
 		modm::chrono::milli_clock, modm::chrono::micro_clock>;
 
-	// Ensure the sleep duration is rounded up to the next full clock tick
-	const auto clock_sleep_duration(
-			std::chrono::ceil<typename Clock::duration>(sleep_duration));
+	// Ensure the sleep duration is rounded up to the next full clock tick.
+	// A negative duration would wrap around in the unsigned clock duration.
+	const auto clock_sleep_duration(sleep_duration.count() > 0 ?
+			std::chrono::ceil<typename Clock::duration>(sleep_duration) :
+			typename Clock::duration{});
 
 	const auto start = Clock::now();
 	do {
