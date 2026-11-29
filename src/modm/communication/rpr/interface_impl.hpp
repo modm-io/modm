@@ -79,6 +79,7 @@ modm::rpr::Interface<Device, N>::sendMessage(Message *message)
 	{
 		// bus is not busy, send message
 		writeMessage(message);
+		return true;
 	}
 	return false;
 }
@@ -148,11 +149,12 @@ modm::rpr::Interface<Device, N>::update()
 					if (crc == 0)
 					{
 						MODM_RPR_LOG("crc check success");
-						if (receiveBuffer.length > 1)
+						// strip the command and the two CRC bytes
+						if (receiveBuffer.length > 2)
 						{
 							receiveBuffer.command = receiveBuffer.payload[0];
 							receiveBuffer.payload += 1;
-							receiveBuffer.length -= 1;
+							receiveBuffer.length -= 3;
 						}
 						pushMessage(receivedMessages, &receiveBuffer);
 						receiveBuffer.payload = rx_buffer;
@@ -390,8 +392,6 @@ modm::rpr::Interface<Device, N>::writeMessage(Message *message)
 
 	// End Delimiter
 	Device::write(endDelimiterByte);
-
-	popMessage(messagesToSend);
 }
 
 // ----------------------------------------------------------------------------

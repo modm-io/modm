@@ -123,7 +123,7 @@ namespace modm
 			static inline Queue messagesToSend;
 			static inline Queue receivedMessages;
 
-			static std::allocator<uint8_t> bufferAllocator;
+			static inline std::allocator<uint8_t> bufferAllocator;
 
 			static inline Message receiveBuffer;
 			static inline uint8_t rx_buffer[N+8];
