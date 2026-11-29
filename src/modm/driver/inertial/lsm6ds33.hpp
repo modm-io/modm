@@ -322,10 +322,10 @@ protected:
 												};
 
 	static constexpr float gyroConvTable [4] =	{
-												0.007476807f, // Conversion for 245 dps scale
-												0.015258789f, // Conversion for 500 dps scale
-												0.030517578f,  // Conversion for 1000 dps scale
-												0.061035156f  // Conversion for 2000 scale
+												0.00875f,     // Conversion for 245 dps scale
+												0.0175f,      // Conversion for 500 dps scale
+												0.035f,       // Conversion for 1000 dps scale
+												0.070f       // Conversion for 2000 scale
 												};
 
 	/// @endcond

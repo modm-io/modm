@@ -118,7 +118,7 @@ modm::Lsm6ds33<I2cMaster>::readGyroscope(Vector3f& acceleration)
 		//Handle the 125 dps special case
 		if(scale == GyroScale::Scale_125_dps)
 		{
-			conversionValue = 0.003814697f;
+			conversionValue = 0.004375f;
 		}
 		else
 		{
