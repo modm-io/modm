@@ -21,7 +21,7 @@
 #include <modm/architecture/interface/fiber.hpp>
 
 template <class Scl, class Sda>
-uint16_t modm::platform::BitBangI2cMaster<Scl, Sda>::delayTime(3);
+uint32_t modm::platform::BitBangI2cMaster<Scl, Sda>::delayTime(3);
 
 template <class Scl, class Sda>
 modm::I2cTransaction *modm::platform::BitBangI2cMaster<Scl, Sda>::transactionObject(nullptr);

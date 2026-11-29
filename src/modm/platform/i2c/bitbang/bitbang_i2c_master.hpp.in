@@ -234,7 +234,7 @@ private:
 
 	// calculate the delay in microseconds needed to achieve the
 	// requested I2C frequency
-	static uint16_t delayTime;
+	static uint32_t delayTime;
 
 	/// a fiber runs a transaction in start(), even while it waits for clock stretching
 	static inline bool running{false};

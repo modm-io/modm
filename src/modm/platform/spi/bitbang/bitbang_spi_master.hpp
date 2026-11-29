@@ -72,7 +72,7 @@ private:
 	static void
 	delay();
 
-	static inline uint16_t delayTime{1};
+	static inline uint32_t delayTime{1};
 	static inline uint8_t operationMode{0};
 };
 
