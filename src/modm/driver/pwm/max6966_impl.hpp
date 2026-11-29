@@ -155,10 +155,12 @@ uint8_t
 modm::MAX6966<Spi, Cs, DRIVERS>::readFromDriver(uint8_t driver, max6966::Register reg)
 {
 	// write the register we want to read
+	// (via uint8_t, -fstrict-enums makes GCC evaluate "reg | READ" as Register)
+	const uint8_t command = reg;
 	Cs::reset();
 	for (uint_fast8_t i=0; i < DRIVERS; ++i)
 	{
-		Spi::transfer((i == driver) ? (reg | max6966::READ) : max6966::REGISTER_NO_OP);
+		Spi::transfer((i == driver) ? uint8_t(command | max6966::READ) : uint8_t(max6966::REGISTER_NO_OP));
 		Spi::transfer(0xff);
 	}
 	Cs::set();
