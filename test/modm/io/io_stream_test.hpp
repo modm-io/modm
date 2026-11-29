@@ -169,6 +169,9 @@ public:
 	void
 	testPointer();
 
+	void
+	testTm();
+
 private:
 	modm::IOStream *stream;
 };
