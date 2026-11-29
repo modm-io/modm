@@ -197,7 +197,7 @@ Mc33xs2410<SpiMaster, Cs, MaxDevices>::transfer(std::span<const Command> command
 		while (from < commands.size() and commands[from].device != device) from++;
 		return from;
 	};
-	size_t next[MaxDevices];
+	size_t next[MaxDevices]{};
 	uint16_t* results[MaxDevices] = {};
 	// A read only takes effect, also on read-to-clear bits, in the next frame
 	bool reading[MaxDevices] = {};
