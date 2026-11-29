@@ -136,7 +136,7 @@ public:
 	 */
 	template <typename T>
 	inline bool
-	read(uint16_t address, T& data)
+	read(uint32_t address, T& data)
 	{
 		return read(address, reinterpret_cast<uint8_t *>(&data), sizeof(T));
 	}
