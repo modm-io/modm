@@ -71,7 +71,7 @@ DataDouble::calculateCalibratedTemperature()
 		meta |= CALIBRATION_CALCULATED;
 	}
 
-	int16_t adc = raw[0] << 8 | raw[1];
+	uint16_t adc = raw[0] << 8 | raw[1];
 
 	double tu = adc;
 	double a = c5 * (tu - c6);

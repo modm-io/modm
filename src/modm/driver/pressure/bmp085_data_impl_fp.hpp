@@ -36,7 +36,7 @@ Data::calculateCalibratedTemperature()
 	uint16_t ut = (uint16_t(raw[0]) << 8) | raw[1];
 	MODM_LOG_DEBUG.printf("ut = %" PRId16 "\n", ut);
 
-	x1 = int32_t(int16_t(ut - calibration.ac6)) * int16_t(calibration.ac5) >> 15;
+	x1 = int32_t(int16_t(ut - calibration.ac6)) * int32_t(calibration.ac5) >> 15;
 	MODM_LOG_DEBUG.printf("x1 = %" PRId32 "\n", x1);
 
 	x2 = (int32_t(calibration.mc) << 11) / (x1 + calibration.md);
