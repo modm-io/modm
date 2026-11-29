@@ -63,7 +63,7 @@ modm::Ds1631<I2cMaster>::setUpdateRate(uint8_t rate)
 			return false;
 	}
 
-	periodTimeout.restart(1000/rate - 29);
+	timer.restart(std::chrono::milliseconds(1000/rate));
 	return true;
 }
 

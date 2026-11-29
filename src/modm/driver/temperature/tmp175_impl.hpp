@@ -31,7 +31,7 @@ modm::Tmp175<I2cMaster>::update()
 		startConversion();
 		modm::this_fiber::sleep_for(std::chrono::milliseconds(conversionTime.count()));
 
-		readTemperature();
+		this->readTemperature();
 		return true;
 	}
 	return false;
@@ -53,7 +53,7 @@ modm::Tmp175<I2cMaster>::setUpdateRate(uint8_t rate)
 	if (rate == 0) rate = 1;
 	if (rate > 33) rate = 33;
 
-	timer.restart(1000/rate - 29);
+	timer.restart(std::chrono::milliseconds(1000/rate));
 }
 
 template < typename I2cMaster >

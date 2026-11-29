@@ -78,7 +78,7 @@ modm::Tmp102<I2cMaster>::setUpdateRate(uint8_t rate)
 	}
 	else
 	{
-		timer.restart(std::chrono::milliseconds(1000/rate - 29));
+		timer.restart(std::chrono::milliseconds(1000/rate));
 		withConversion = true;
 		return true;
 	}
