@@ -42,9 +42,11 @@ modm::Ltc2984<SpiMaster, Cs>::configure(ltc2984::Configuration::Rejection reject
                                         ltc2984::Configuration::TemperatureUnit temperatureUnit,
                                         uint8_t muxDelay)
 {
-	buffer[0] = static_cast<uint8_t>(rejection) | static_cast<uint8_t>(temperatureUnit);
-	writeData(ltc2984::Register::GlobalConfiguration, buffer, 1);
-	return writeData(ltc2984::Register::MuxConfigDelay, muxDelay, 1);
+	// writeData() overwrites buffer[0..3], so pass the value from buffer[4]
+	buffer[4] = static_cast<uint8_t>(rejection) | static_cast<uint8_t>(temperatureUnit);
+	writeData(ltc2984::Register::GlobalConfiguration, &buffer[4], 1);
+	buffer[4] = muxDelay;
+	writeData(ltc2984::Register::MuxConfigDelay, &buffer[4], 1);
 }
 
 template < class SpiMaster, class Cs >

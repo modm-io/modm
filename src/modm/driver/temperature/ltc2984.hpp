@@ -104,7 +104,7 @@ struct ltc2984
 		GlobalConfiguration	= 0x0f0,
 		MuxChannels			= 0x0f4,
 		//EepromStatus		= 0x0f9,
-		MuxConfigDelay		= 0x0f4,
+		MuxConfigDelay		= 0x0ff,
 		ChannelConfig		= 0x200,
 		CustomDataTable		= 0x250,
 	};
