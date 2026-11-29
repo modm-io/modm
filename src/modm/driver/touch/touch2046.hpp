@@ -18,6 +18,7 @@
 #include <modm/architecture/interface/fiber.hpp>
 #include <modm/math/utils/endianness.hpp>
 
+#include <algorithm>
 #include <array>
 #include <tuple>
 

@@ -59,14 +59,14 @@ modm::Touch2046<SpiMaster, Cs>::getTouchPosition()
 {
 	std::tie(x, y, std::ignore) = getRawValues();
 
-	x = std::min<uint16_t>(
-		((static_cast<int32_t>(x * cal.FactorX) / 1'000'000)
+	x = std::clamp<int32_t>(
+		((int64_t(x) * cal.FactorX / 1'000'000)
 		+ cal.OffsetX),
-		cal.MaxX);
-	y = std::min<uint16_t>(
-		((static_cast<int32_t>(y * cal.FactorY) / 1'000'000)
+		0, cal.MaxX);
+	y = std::clamp<int32_t>(
+		((int64_t(y) * cal.FactorY / 1'000'000)
 		+ cal.OffsetY),
-		cal.MaxY);
+		0, cal.MaxY);
 
 	// todo: orientation processing
 
