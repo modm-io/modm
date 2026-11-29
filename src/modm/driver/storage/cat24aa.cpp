@@ -11,10 +11,6 @@
 
 #include "cat24aa.hpp"
 
-modm::cat24Aa::DataTransmissionAdapter::DataTransmissionAdapter(uint8_t address) :
-	I2cWriteReadTransaction(address), writeAddress(false)
-{}
-
 bool
 modm::cat24Aa::DataTransmissionAdapter::configureWrite(uint16_t address,
 		const uint8_t *buffer, std::size_t size)

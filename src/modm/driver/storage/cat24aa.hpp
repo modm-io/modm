@@ -24,7 +24,9 @@ struct cat24Aa
 	class DataTransmissionAdapter : public modm::I2cWriteReadTransaction
 	{
 	public:
-		constexpr DataTransmissionAdapter(uint8_t address = 0x50);
+		constexpr DataTransmissionAdapter(uint8_t address = 0x50) :
+			I2cWriteReadTransaction(address), writeAddress(false)
+		{}
 
 		bool
 		configureWrite(uint16_t address, const uint8_t *buffer, std::size_t size);
