@@ -553,13 +553,13 @@ public:
 		template < class I2cMaster >
 		friend class Bno055;
 
-		inline Vector3f acceleration()        const { return Vector3f(r.acceleration).scaled(1.f/16); }
+		inline Vector3f acceleration()        const { return Vector3f(r.acceleration).scaled(1.f/100); }
 		inline Vector3f magnetometer()        const { return Vector3f(r.magnetometer).scaled(1.f/16); }
 		inline Vector3f gyroscope()           const { return Vector3f(r.gyroscope).scaled(1.f/16); }
 		inline float heading()                const { return r.heading / 16.f; }
 		inline float roll()                   const { return r.roll / 16.f; }
 		inline float pitch()                  const { return r.pitch / 16.f; }
-		inline Quaternion<float> quaternion() const { return Quaternion<float>(r.quaternion).scale(1l << 14); }
+		inline Quaternion<float> quaternion() const { return Quaternion<float>(r.quaternion) / float(1 << 14); }
 		inline Vector3f linear_acceleration() const { return Vector3f(r.linear_acceleration).scaled(1.f/100); }
 		inline Vector3f gravity()             const { return Vector3f(r.gravity).scaled(1.f/100); }
 		inline int8_t temperature()           const { return r.temperature; }
