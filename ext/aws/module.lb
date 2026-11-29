@@ -69,7 +69,7 @@ def prepare(module, options):
 
     if "m0" not in core:
         def validate_frequency(freq):
-            if (1000 % freq > 1):
+            if (1000 % freq):
                 raise ValueError("FreeRTOS frequency must cleanly divide 1kHz for modm::Clock!")
         module.add_option(
             NumericOption(
