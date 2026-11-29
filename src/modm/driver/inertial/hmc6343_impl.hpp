@@ -26,14 +26,14 @@ constexpr modm::Hmc6343<I2cMaster>::Hmc6343(Data &data, uint8_t address)
 // MARK: write command
 template < class I2cMaster >
 bool
-modm::Hmc6343<I2cMaster>::writeCommand(Command command, uint16_t timeout)
+modm::Hmc6343<I2cMaster>::writeCommand(Command command, uint16_t wait_ms)
 {
 	timeout.wait();
 
 	buffer[0] = i(command);
 	if (I2cDevice<I2cMaster>::write(buffer, 1))
 	{
-		timeout.restart(std::chrono::milliseconds(timeout));
+		timeout.restart(std::chrono::milliseconds(wait_ms));
 		return true;
 	}
 	return false;
