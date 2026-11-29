@@ -150,12 +150,9 @@ public:
 	{
 		atomic::Lock lock;
 		serviceDmaTx();
+		// The burst in progress is not aborted: stopping the transmitter left
+		// the HAL busy, so the following writes were lost.
 		std::size_t count = txBuffer.getSize();
-		if (dmaTxLength != 0) {
-			count += dmaTxLength;
-			dmaTxLength = 0;
-			Hal::setTransmitterEnable(false);
-		}
 
 		while(not txBuffer.isEmpty())
 		{
