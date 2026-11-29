@@ -85,7 +85,7 @@ list option:
 - `device.midi`: MIDI device.
 - `device.vendor`: WebUSB device. Windows binds the WinUSB driver to these
   interfaces via the Microsoft OS 2.0 descriptors, which requires `bcdUSB = 0x0210`.
-- `device.dfu_rt`: DFU runtime.
+- `device.dfu_rt`: DFU runtime, see below.
 
 Note that you can add multiple devices at the same time, as long as there are
 enough endpoints and USB RAM available:
@@ -99,6 +99,30 @@ enough endpoints and USB RAM available:
 
 modm will generate the USB descriptors automatically for the set of device
 classes you've chosen. You can then implement your app via TinyUSB callbacks.
+
+
+### DFU Runtime
+
+`device.dfu_rt` adds a DFU runtime interface, which only uses the control
+endpoint, so it can be added to any other classes. On a DFU_DETACH request,
+TinyUSB calls `tud_dfu_runtime_reboot_to_dfu_cb()`, in which the application
+restarts in a DFU bootloader. On STM32, `modm:platform:sysboot` starts the
+system bootloader. Delay the reboot with a `modm::Timeout` from
+`modm:processing:timer`, so that TinyUSB can answer the request first:
+
+```cpp
+modm::Timeout dfu_timeout;
+// Invoked on DFU_DETACH
+void tud_dfu_runtime_reboot_to_dfu_cb() { dfu_timeout.restart(100ms); }
+
+// in the main loop, next to tud_task()
+if (dfu_timeout.execute()) SystemBootloader::reboot();
+```
+
+List `device.dfu_rt` first, so that it is interface 0, which `dfu-util` looks
+for in `scons program-dfu` and `make program-dfu`. They detach the running
+firmware into the bootloader and download the new one. See the
+`examples/ext/usb_dfu` example.
 
 
 ### Partial Customization

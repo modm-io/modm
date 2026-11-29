@@ -43,6 +43,14 @@ set(MODM_DFU_SERIAL
   ""
   CACHE STRING "Set serial number of the DFU device.")
 
+set(MODM_DFU_CONFIG
+  ""
+  CACHE STRING "Set the configuration of the DFU device.")
+
+set(MODM_DFU_ALT
+  0
+  CACHE STRING "Set the alternate setting of the DFU interface.")
+
 if(NOT MODM_ITM_FCPU)
   set(MODM_ITM_FCPU
     0
@@ -227,10 +235,17 @@ function(modm_targets_create project_name)
   if(MODM_DFU_SERIAL)
     set(dfu_serial -S ${MODM_DFU_SERIAL})
   endif()
+  if(MODM_DFU_CONFIG)
+    # dfu-util also looks for this configuration in the bootloader after the
+    # detach: detach on its own, wait for the bootloader, then download
+    set(dfu_detach COMMAND dfu-util -e ${dfu_serial} -c ${MODM_DFU_CONFIG}
+                   COMMAND ${CMAKE_COMMAND} -E sleep ${MODM_DFU_DELAY})
+  endif()
   add_custom_target(program-dfu DEPENDS program-dfu.done)
   add_custom_command(OUTPUT program-dfu.done
     USES_TERMINAL
-    COMMAND dfu-util -v -E${MODM_DFU_DELAY} ${dfu_serial} -R -i 0 -a 0 -s {{ flash_address }}:leave
+    ${dfu_detach}
+    COMMAND dfu-util -v -E${MODM_DFU_DELAY} ${dfu_serial} -R -i 0 -a ${MODM_DFU_ALT} -s {{ flash_address }}:leave
         -D ${PROJECT_BINARY_DIR}/${project_name}.bin
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     DEPENDS ${PROJECT_BINARY_DIR}/${project_name}.elf)

@@ -180,7 +180,7 @@ Writes all fuses onto your target connected to avrdude. See the
 #### scons program-dfu
 
 ```
-scons program-dfu profile={debug|release} [firmware={hash or file}] [delay={seconds}] [serial={serial}]
+scons program-dfu profile={debug|release} [firmware={hash or file}] [delay={seconds}] [serial={serial}] [config={number}] [alt={number}]
 ```
 
 Writes the executable onto your target via Device Firmware Update (DFU) over USB.
@@ -193,6 +193,10 @@ with the `delay` parameter (default is 5 seconds).
 With several DFU devices connected, select one with the `serial` parameter. A
 device that runs its firmware is detached into its bootloader first, which may
 report another serial number: give both as `serial={firmware},{bootloader}`.
+A device that offers its DFU interface in several configurations needs the
+configuration in use: `config=2`. It is detached into its bootloader first, then
+the download starts after the delay. A DFU interface
+with several alternate settings selects the memory with `alt` (default 0).
 (\* *only ARM Cortex-M targets*)
 
 ```

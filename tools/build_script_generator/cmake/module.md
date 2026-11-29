@@ -57,6 +57,8 @@ Writes the executable onto your target via JLink.
 
 - option `MODM_DFU_DELAY=5` in seconds.
 - option `MODM_DFU_SERIAL` as string, empty by default.
+- option `MODM_DFU_CONFIG` as string, empty by default.
+- option `MODM_DFU_ALT=0`.
 
 Writes the executable onto your target via Device Firmware Update (DFU) over
 USB with `dfu-util`. Some DFU devices require additional delay to re-enumerate,
@@ -65,6 +67,10 @@ which you can specify with `MODM_DFU_DELAY`.
 With several DFU devices connected, select one with `MODM_DFU_SERIAL`. A device
 that runs its firmware is detached into its bootloader first, which may report
 another serial number: give both as `{firmware},{bootloader}`.
+A device that offers its DFU interface in several configurations needs the
+configuration in use: `MODM_DFU_CONFIG=2`. It is detached into its bootloader first, then
+the download starts after the delay. A DFU interface
+with several alternate settings selects the memory with `MODM_DFU_ALT` (default 0).
 (\* *only ARM Cortex-M targets*)
 
 
