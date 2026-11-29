@@ -308,6 +308,9 @@ f7()
 	deadline -= 50ms;
 	modm::this_fiber::sleep_until(deadline);
 	TEST_ASSERT_EQUALS(state++, 8u);
+	// negative duration must not wrap around to ~49 days
+	modm::this_fiber::sleep_for(-5ms);
+	TEST_ASSERT_EQUALS(state++, 9u);
 }
 
 static void
