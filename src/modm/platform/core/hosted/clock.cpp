@@ -31,7 +31,7 @@ MODM_CHRONO_MILLI_CLOCK_NOW() noexcept
 modm::chrono::micro_clock::time_point modm_weak
 MODM_CHRONO_MICRO_CLOCK_NOW() noexcept
 {
-	const auto time = std::chrono::high_resolution_clock::now().time_since_epoch();
+	const auto time = std::chrono::steady_clock::now().time_since_epoch();
 	return modm::chrono::micro_clock::time_point{
 		std::chrono::duration_cast<modm::chrono::micro_clock::duration>(time)};
 }
