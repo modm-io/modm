@@ -190,10 +190,9 @@ modm::Nrf24Data<Nrf24Phy, Clock>::getPacket(Packet& packet)
 		// No valid timestamp because we have missed the last interrupt,
 		// probably because of queuing inside the nrf24.
 		// Best effort approach: return average between now and last timestamp,
-		// divide individually to avoid overflow
-		feedbackLastPacket.timestamp = Timestamp(
-			(feedbackCurrentPacket.timestamp.time_since_epoch() / 2) +
-			(modm::Clock::now().time_since_epoch() / 2));
+		// add half the difference to handle the clock wrap
+		const Timestamp last = feedbackCurrentPacket.timestamp;
+		feedbackLastPacket.timestamp = last + (modm::Clock::now() - last) / 2;
 	}
 
 	// `currentFeedback` has now been migrated to `feedbackLastPacket` so we
