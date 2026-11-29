@@ -350,13 +350,18 @@ Ili9341<Interface, Reset, Backlight, BufferSize>::drawRaw(glcd::Point upperLeft,
 {
 	BatchHandle h(*this);
 
-	uint16_t* buffer = (uint16_t*)data;
-	for(size_t i = 0; i < size_t(width*height); i++) {
-		buffer[i] = modm::fromBigEndian(buffer[i]);
-	}
-
 	setClipping(upperLeft.getX(), upperLeft.getY(), width, height);
-	this->writeData((uint8_t*)buffer, width * height * 2);
+	uint16_t *buffer16 { reinterpret_cast<uint16_t *>(buffer) };
+	std::size_t pixelCount { std::size_t(width) * std::size_t(height) };
+	while (pixelCount)
+	{
+		std::size_t const chunk { std::min(pixelCount, BufferSize) };
+		for (std::size_t i = 0; i < chunk; i++)
+			buffer16[i] = modm::toBigEndian(data[i].color);
+		this->writeData(buffer, chunk * 2);
+		data += chunk;
+		pixelCount -= chunk;
+	}
 }
 
 template <class Interface, class Reset, class Backlight, std::size_t BufferSize>
