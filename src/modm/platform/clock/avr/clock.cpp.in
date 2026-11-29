@@ -51,7 +51,7 @@ modm::platform::SystemClock::enable()
 	TCCR0A = (1 << WGM01);
 	TIMSK0 = (1 << OCIE0A);
 	// Set and enable output compare A
-	OCR0A = {{overflow}};
+	OCR0A = {{overflow - 1}}; // CTC period is OCR0A + 1
 
 %% if div == 256
 	// Set prescaler 256 and enable timer
