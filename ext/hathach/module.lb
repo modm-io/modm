@@ -32,7 +32,7 @@ def prepare(module, options):
             device.has_driver("uhp")):
         return False
 
-    configs = ["device.cdc", "device.dfu_rt", "device.midi", "device.msc", "device.vendor"]
+    configs = ["device.cdc", "device.dfu_rt", "device.ecm_rndis", "device.midi", "device.msc", "device.ncm", "device.vendor"]
     # TODO: Allow all device classes
     # configs  = {"device.{}".format(p.parent.name)
     #            for p in Path(localpath("tinyusb/src/class/")).glob("*/*_device.h")}
@@ -75,6 +75,11 @@ def validate(env):
         host_port = env.get(":ext:tinyusb:host:port")
         if device_port == host_port and host_port is not None:
             raise ValidateException("You cannot place Device and Host on the same USB port!")
+
+    config = env.get(":ext:tinyusb:config", [])
+    networks = [c for c in config if c in ["device.ncm", "device.ecm_rndis"]]
+    if len(networks) > 1:
+        raise ValidateException("TinyUSB supports only one network interface (device.ncm or device.ecm_rndis)!")
 
 
 def build(env):
@@ -190,7 +195,7 @@ def build(env):
                 itf_enum.append(itf_prefix)
                 continue
             endpoint_counter += 1
-            if devclass in ["cdc"]:
+            if devclass in ["cdc", "ncm", "ecm_rndis"]:
                 itf_enum.extend([itf_prefix, itf_prefix + "_DATA"])
                 endpoints[itf_prefix + "_NOTIF"] = hex(0x80 | endpoint_counter)
                 endpoint_counter += 1
@@ -235,6 +240,9 @@ def build(env):
         "ports": ports,
         "with_debug": env.has_module(":debug"),
         "with_cdc": env.has_module(":ext:tinyusb:device:cdc"),
+        # NCM and ECM/RNDIS also use an Interface Association Descriptor
+        "with_iad": any(c.split(".")[1] in ["cdc", "ncm", "ecm_rndis"] for c in itf_config),
+        "with_net": next((c.split(".")[1].upper() for c in itf_config if c in ["device.ncm", "device.ecm_rndis"]), None),
         "itfs": itfs,
         "itfs_enum": itf_enum,
         "endpoints": endpoints,
@@ -247,7 +255,7 @@ def build(env):
     classes = env.generated_local_files(filterfunc=lambda path: "_device.c" in path or "_host.c" in path)
     classes = {(Path(c).parent.name, Path(c).name.rsplit("_", 1)[0]) for c in classes}
     # Add support files outside of naming scheme
-    if any(p == "net" for p, _ in classes): classes.update({("net", "ncm"), ("net", "net_device")})
+    if any(p == "net" for p, _ in classes): classes.update({("net", "ncm"), ("net", "net_device"), ("cdc", "cdc")})
     if ("dfu", "dfu_rt") in classes: classes.add(("dfu", "dfu"))
     if ("midi", "midi2") in classes: classes.add(("midi", "midi"))
     if any(p == "midi" for p, _ in classes): classes.add(("audio", "audio"))
@@ -256,6 +264,10 @@ def build(env):
     # Now copy the shared support file
     for parent, name in classes:
         env.copy(f"tinyusb/src/class/{parent}/{name}.h", f"class/{parent}/{name}.h")
+    # DHCP and DNS servers for the network classes on top of lwIP
+    if env.has_module(":ext:lwip") and any(env.has_module(f":ext:tinyusb:device:{c}") for c in ["ncm", "ecm_rndis"]):
+        for file in ["dhserver.h", "dhserver.c", "dnserver.h", "dnserver.c"]:
+            env.copy(f"tinyusb/lib/networking/{file}", f"class/net/{file}")
 
 
 # -----------------------------------------------------------------------------
@@ -391,6 +403,9 @@ class TinyUsbClassModule(Module):
         if self.mode == "device":
             if self.name == "cdc":
                 module.depends(":architecture:uart")
+            # rndis_reports.c uses lwIP's Ethernet header definitions
+            if self.name == "ecm_rndis":
+                module.depends(":ext:lwip")
         module.depends(":ext:tinyusb")
         return True
 
@@ -404,6 +419,9 @@ class TinyUsbClassModule(Module):
             env.copy(f"tinyusb/src/{file}", file)
         if self.mode == "host" and self.name == "cdc":
             env.copy("tinyusb/src/class/cdc/serial/", "class/cdc/serial/")
+        if self.name == "ecm_rndis":
+            for file in ["ndis.h", "rndis_protocol.h", "rndis_reports.c"]:
+                env.copy(f"tinyusb/lib/networking/{file}", f"class/net/{file}")
 
         global tusb_config
         cfg_name = f"CFG_TU{self.mode[0].upper()}_{self.name.upper()}"

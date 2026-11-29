@@ -86,6 +86,7 @@ list option:
 - `device.vendor`: WebUSB device. Windows binds the WinUSB driver to these
   interfaces via the Microsoft OS 2.0 descriptors, which requires `bcdUSB = 0x0210`.
 - `device.dfu_rt`: DFU runtime, see below.
+- `device.ncm` or `device.ecm_rndis`: USB network adapter, see Network classes.
 
 Note that you can add multiple devices at the same time, as long as there are
 enough endpoints and USB RAM available:
@@ -99,7 +100,6 @@ enough endpoints and USB RAM available:
 
 modm will generate the USB descriptors automatically for the set of device
 classes you've chosen. You can then implement your app via TinyUSB callbacks.
-
 
 ### DFU Runtime
 
@@ -121,8 +121,9 @@ if (dfu_timeout.execute()) SystemBootloader::reboot();
 
 List `device.dfu_rt` first, so that it is interface 0, which `dfu-util` looks
 for in `scons program-dfu` and `make program-dfu`. They detach the running
-firmware into the bootloader and download the new one. See the
-`examples/ext/usb_dfu` example.
+firmware into the bootloader and download the new one. With `device.ecm_rndis`
+the DFU interface is part of both configurations, so add `config=2`. See the
+`examples/ext/usb_dfu` and `examples/ext/usb_network` examples.
 
 
 ### Partial Customization
@@ -200,6 +201,35 @@ one instance (e.g. `CFG_TUH_MSC=1`), which you can override in the
 <module>modm:ext:tinyusb:host:midi2</module>
 <module>modm:ext:tinyusb:host:msc</module>
 ```
+
+
+## Network classes
+
+The CDC-NCM (`device.ncm`) and CDC-ECM/RNDIS (`device.ecm_rndis`) classes make
+the device a USB network adapter. Only one of them can be used.
+
+```xml
+<option name="modm:ext:tinyusb:config">device.ncm</option>
+```
+
+- CDC-NCM: macOS, iOS, Linux and Windows with its UsbNcm driver.
+- CDC-ECM: macOS and Linux, RNDIS: Windows and Linux. `device.ecm_rndis` offers
+  them as two configurations, both with the other classes of the list:
+  Windows takes the first (RNDIS), macOS selects the CDC-ECM one itself.
+
+The host side MAC address `tud_network_mac_address` is derived from the device
+serial number on startup, unless the application defines its own. Note that
+the RP2040 has no unique ID, so all of them get the same address.
+
+With `modm:ext:lwip`, TinyUSB's DHCP and DNS servers are also available as
+`<class/net/dhserver.h>` and `<class/net/dnserver.h>`. lwIP must accept DHCP
+requests from 0.0.0.0, so add this to your `<lwipopts_local.h>`:
+
+```c
+#define LWIP_IP_ACCEPT_UDP_PORT(port) ((port) == PP_NTOHS(67))
+```
+
+See the `examples/ext/usb_network` example for the lwIP network interface.
 
 
 ## Debugging TinyUSB

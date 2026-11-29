@@ -30,12 +30,13 @@
  * MSC (first), then CDC (later) will possibly cause system error on PC.
  *
  * Auto ProductID layout's Bitmap:
- *   [MSB]       MIDI | HID | MSC | CDC          [LSB]
+ *   [MSB]  ECM/RNDIS | NCM | DFU | VENDOR | AUDIO | MIDI | HID | MSC | CDC  [LSB]
  */
 #define _PID_MAP(itf, n) ((CFG_TUD_##itf) << (n))
 #define USB_PID                                                      \
 	(0x4000 | _PID_MAP(CDC, 0) | _PID_MAP(MSC, 2) | _PID_MAP(HID, 3) | \
-	_PID_MAP(MIDI, 4) | _PID_MAP(AUDIO, 5) | _PID_MAP(VENDOR, 6) | _PID_MAP(DFU_RUNTIME, 7))
+	_PID_MAP(MIDI, 4) | _PID_MAP(AUDIO, 5) | _PID_MAP(VENDOR, 6) | _PID_MAP(DFU_RUNTIME, 7) | \
+	_PID_MAP(NCM, 8) | _PID_MAP(ECM_RNDIS, 9))
 
 //--------------------------------------------------------------------+
 // Device Descriptors
@@ -52,7 +53,7 @@ const tusb_desc_device_t desc_device =
 	.bcdUSB             = 0x0200,
 %% endif
 
-%% if with_cdc
+%% if with_iad
 	// Use Interface Association Descriptor (IAD) for CDC
 	// As required by USB Specs IAD's subclass must be common class (2) and protocol must be IAD (1)
 	.bDeviceClass       = TUSB_CLASS_MISC,
@@ -74,7 +75,7 @@ const tusb_desc_device_t desc_device =
 	.iProduct           = 0x02,
 	.iSerialNumber      = 0x03,
 
-	.bNumConfigurations = 0x01
+	.bNumConfigurations = {{ 2 if with_net == "ECM_RNDIS" else 1 }}
 };
 
 // Invoked when received GET DEVICE DESCRIPTOR
@@ -96,25 +97,49 @@ enum
 	ITF_NUM_TOTAL
 };
 
+// With ECM/RNDIS this is the CDC-ECM configuration, the larger of the two
 #define CONFIG_TOTAL_LEN (TUD_CONFIG_DESC_LEN + \
 	CFG_TUD_CDC         * TUD_CDC_DESC_LEN + \
+	CFG_TUD_NCM         * TUD_CDC_NCM_DESC_LEN + \
+	CFG_TUD_ECM_RNDIS   * TUD_CDC_ECM_DESC_LEN + \
 	CFG_TUD_MSC         * TUD_MSC_DESC_LEN + \
 	CFG_TUD_HID         * TUD_HID_DESC_LEN + \
 	CFG_TUD_MIDI        * TUD_MIDI_DESC_LEN + \
 	CFG_TUD_DFU_RUNTIME * TUD_DFU_RT_DESC_LEN + \
 	CFG_TUD_VENDOR      * TUD_VENDOR_DESC_LEN)
+%% if with_net == "ECM_RNDIS"
+#define RNDIS_CONFIG_LEN (CONFIG_TOTAL_LEN - TUD_CDC_ECM_DESC_LEN + TUD_RNDIS_DESC_LEN)
+%% endif
+%% if with_net
+#define STRID_MAC {{ itfs | length + 4 }}
+
+// MAC address of the host side, the device usually uses it with the last bit
+// flipped. Unless the application defines its own, it is derived from the
+// device serial number on startup, so that several devices can share a host.
+modm_weak uint8_t tud_network_mac_address[6] = {0};
+
+__attribute__((constructor)) static void
+tusb_network_mac_from_serial(void)
+{
+	for (int i = 0; i < 6; i++) if (tud_network_mac_address[i]) return;
+	extern uint8_t tusb_get_device_serial(uint16_t* serial_str);
+	uint16_t serial[32];
+	const uint8_t length = tusb_get_device_serial(serial);
+	// FNV-1a over the serial number
+	uint64_t hash = 0xcbf29ce484222325ull;
+	for (uint8_t i = 0; i < length; i++) { hash ^= serial[i]; hash *= 0x100000001b3ull; }
+	tud_network_mac_address[0] = 0x02; // locally administered unicast
+	for (int i = 1; i < 6; i++) tud_network_mac_address[i] = hash >> (8 * i);
+	tud_network_mac_address[5] &= 0xfe; // the last bit is the device side
+}
+%% endif
 
 %% for endpoint, value in endpoints.items()
 #define EPNUM_{{ endpoint }} {{ value }}
 %% endfor
 
-%% macro itf_descr(hs)
+%% macro itf_list(hs, ecm)
 %% set ep_size = 512 if hs else 64
-const uint8_t desc_{{"hs" if hs else "fs"}}_configuration[] =
-{
-	// Config number, interface count, string index, total length, attribute, power in mA
-	TUD_CONFIG_DESCRIPTOR(1, ITF_NUM_TOTAL, 0, CONFIG_TOTAL_LEN, TUSB_DESC_CONFIG_ATT_REMOTE_WAKEUP, 100),
-
 %% for (itf_class, itf) in itfs
 	%% if itf_class in ["CDC"]
 	// {{loop.index}}st CDC: Interface number, string index, EP notification address and size, EP data address (out, in) and size.
@@ -122,12 +147,41 @@ const uint8_t desc_{{"hs" if hs else "fs"}}_configuration[] =
 	%% elif itf_class in ["MSC", "MIDI", "VENDOR"]
 	// {{loop.index}}st {{itf_class}}: Interface number, string index, EP Out & EP In address, EP size
 	TUD_{{itf_class}}_DESCRIPTOR(ITF_NUM_{{itf}}, {{loop.index0+4}}, EPNUM_{{itf}}_OUT, EPNUM_{{itf}}_IN, {{ep_size}}),
+	%% elif itf_class in ["NCM"]
+	// Interface number, string index, MAC string index, EP notification address and size, EP data address (out, in) and size, max segment size, EP notification interval, capabilities
+	TUD_CDC_NCM_DESCRIPTOR(ITF_NUM_{{itf}}, {{loop.index0+4}}, STRID_MAC, EPNUM_{{itf}}_NOTIF, 64, EPNUM_{{itf}}_OUT, EPNUM_{{itf}}_IN, {{ep_size}}, CFG_TUD_NET_MTU, 50, 0),
+	%% elif itf_class in ["ECM_RNDIS"] and ecm
+	// Interface number, string index, MAC string index, EP notification address and size, EP data address (out, in) and size, max segment size
+	TUD_CDC_ECM_DESCRIPTOR(ITF_NUM_{{itf}}, {{loop.index0+4}}, STRID_MAC, EPNUM_{{itf}}_NOTIF, 64, EPNUM_{{itf}}_OUT, EPNUM_{{itf}}_IN, {{ep_size}}, CFG_TUD_NET_MTU),
+	%% elif itf_class in ["ECM_RNDIS"]
+	// Interface number, string index, EP notification address and size, EP data address (out, in) and size
+	TUD_RNDIS_DESCRIPTOR(ITF_NUM_{{itf}}, {{loop.index0+4}}, EPNUM_{{itf}}_NOTIF, 8, EPNUM_{{itf}}_OUT, EPNUM_{{itf}}_IN, {{ep_size}}),
 	%% elif itf_class in ["DFU_RT"]
 	// Interface number, string index, attributes, detach timeout, transfer size */
 	TUD_DFU_RT_DESCRIPTOR(ITF_NUM_{{itf}}, {{loop.index0+4}}, 0x0d, 1000, 4096),
 	%% endif
 %% endfor
-};
+%% endmacro
+
+%% macro itf_descr(hs)
+%% set speed = "hs" if hs else "fs"
+%% if with_net == "ECM_RNDIS"
+// RNDIS for Windows (Linux takes either configuration)
+%% endif
+const uint8_t desc_{{speed}}_configuration[] =
+{
+	// Config number, interface count, string index, total length, attribute, power in mA
+	TUD_CONFIG_DESCRIPTOR(1, ITF_NUM_TOTAL, 0, {{ "RNDIS_CONFIG_LEN" if with_net == "ECM_RNDIS" else "CONFIG_TOTAL_LEN" }}, TUSB_DESC_CONFIG_ATT_REMOTE_WAKEUP, 100),
+
+{{ itf_list(hs, False) }}};
+%% if with_net == "ECM_RNDIS"
+// The same interfaces with CDC-ECM instead of RNDIS for macOS and Linux
+const uint8_t desc_{{speed}}_configuration_ecm[] =
+{
+	TUD_CONFIG_DESCRIPTOR(2, ITF_NUM_TOTAL, 0, CONFIG_TOTAL_LEN, TUSB_DESC_CONFIG_ATT_REMOTE_WAKEUP, 100),
+
+{{ itf_list(hs, True) }}};
+%% endif
 %% endmacro
 
 {{ itf_descr(False) }}
@@ -145,10 +199,15 @@ tud_descriptor_configuration_cb(uint8_t index)
 	(void)index;  // for multiple configurations
 %% if 1 in ports
 	// Although we are highspeed, host may be fullspeed.
-	return (tud_speed_get() == TUSB_SPEED_HIGH) ? desc_hs_configuration : desc_fs_configuration;
-%% else
-	return desc_fs_configuration;
 %% endif
+%% for suffix in (["", "_ecm"] if with_net == "ECM_RNDIS" else [""])
+%% set condition = ("if (index == %d) " % loop.index0) if not loop.last else ""
+%% if 1 in ports
+	{{condition}}return (tud_speed_get() == TUSB_SPEED_HIGH) ? desc_hs_configuration{{suffix}} : desc_fs_configuration{{suffix}};
+%% else
+	{{condition}}return desc_fs_configuration{{suffix}};
+%% endif
+%% endfor
 }
 
 %% if 1 in ports
@@ -160,7 +219,7 @@ const tusb_desc_device_qualifier_t desc_device_qualifier =
 	.bDescriptorType    = TUSB_DESC_DEVICE_QUALIFIER,
 	.bcdUSB             = 0x200,
 
-%% if with_cdc
+%% if with_iad
 	// Use Interface Association Descriptor (IAD) for CDC
 	// As required by USB Specs IAD's subclass must be common class (2) and protocol must be IAD (1)
 	.bDeviceClass       = TUSB_CLASS_MISC,
@@ -173,7 +232,7 @@ const tusb_desc_device_qualifier_t desc_device_qualifier =
 %% endif
 
 	.bMaxPacketSize0    = CFG_TUD_ENDPOINT0_SIZE,
-	.bNumConfigurations = 0x01,
+	.bNumConfigurations = {{ 2 if with_net == "ECM_RNDIS" else 1 }},
 	.bReserved          = 0x00
 };
 
@@ -193,7 +252,8 @@ tud_descriptor_other_speed_configuration_cb(uint8_t index)
 {
 	// if link speed is high return fullspeed config, and vice versa
 	// Note: the descriptor type is OHER_SPEED_CONFIG instead of CONFIG
-	memcpy(desc_other_speed_config, tud_descriptor_configuration_cb(index), CONFIG_TOTAL_LEN);
+	const uint8_t* config = tud_descriptor_configuration_cb(index);
+	memcpy(desc_other_speed_config, config, config[2] | (config[3] << 8));
 	desc_other_speed_config[1] = TUSB_DESC_OTHER_SPEED_CONFIG;
 	return desc_other_speed_config;
 }
@@ -340,6 +400,9 @@ tud_string_desc_arr[] =
 %% for (_, itf) in itfs
 	"TinyUSB {{itf}}",		// {{loop.index0 + 4}}: {{itf}} Interface
 %% endfor
+%% if with_net
+	NULL,				// {{ itfs | length + 4 }}: MAC address, from tud_network_mac_address
+%% endif
 };
 
 static uint16_t _desc_str[33];
@@ -362,6 +425,17 @@ tud_descriptor_string_cb(uint8_t index, uint16_t langid)
 		extern uint8_t tusb_get_device_serial(uint16_t* serial_str);
 		chr_count = tusb_get_device_serial(_desc_str + 1);
 	}
+%% if with_net
+	else if (index == STRID_MAC)
+	{
+		for (uint8_t i = 0; i < 6; i++)
+		{
+			_desc_str[1 + 2 * i] = "0123456789ABCDEF"[tud_network_mac_address[i] >> 4];
+			_desc_str[2 + 2 * i] = "0123456789ABCDEF"[tud_network_mac_address[i] & 0xf];
+		}
+		chr_count = 12;
+	}
+%% endif
 	else
 	{
 		if (!(index < sizeof(tud_string_desc_arr) / sizeof(tud_string_desc_arr[0])))
