@@ -35,7 +35,7 @@ modm::GenericTimeout<Clock, Duration>::restart(std::chrono::duration<Rep, Period
 	if (0 <= interval.count())
 	{
 		const auto cast_interval = std::chrono::duration_cast<duration>(interval);
-		modm_assert_continue_fail_debug(interval.count() <= duration::max().count(), "tmr.size",
+		modm_assert_continue_fail_debug(interval <= duration::max(), "tmr.size",
 				"Timer interval must be smaller than the maximal duration!", interval.count());
 
 		_start = now();
