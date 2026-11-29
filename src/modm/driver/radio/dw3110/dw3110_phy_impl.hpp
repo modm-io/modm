@@ -707,7 +707,7 @@ void
 modm::Dw3110Phy<SpiMaster, Cs>::setFilterConfig(Dw3110::FilterConfig_t fc)
 {
 	scratch[0] = (fc.value & 0xFF) >> 0;
-	scratch[1] = (fc.value & 0xFF) >> 8;
+	scratch[1] = (fc.value >> 8) & 0xFF;
 	writeRegister<Dw3110::FF_CFG, 2, 0>(std::span<const uint8_t>(scratch).first<2>());
 }
 
