@@ -157,12 +157,12 @@ modm::platform::Adc{{ id }}::setSampleTime(const Channel channel,
 										const SampleTime sampleTime)
 {
 	if (uint32_t(channel) < 10) {
-		ADC{{ per }}->SMPR2 |= uint32_t(sampleTime)
-								<< (uint32_t(channel) * 3);
+		ADC{{ per }}->SMPR2 = (ADC{{ per }}->SMPR2 & ~(0b111ul << (uint32_t(channel) * 3)))
+								| (uint32_t(sampleTime) << (uint32_t(channel) * 3));
 	}
 	else {
-		ADC{{ per }}->SMPR1 |= uint32_t(sampleTime)
-								<< ((uint32_t(channel)-10) * 3);
+		ADC{{ per }}->SMPR1 = (ADC{{ per }}->SMPR1 & ~(0b111ul << ((uint32_t(channel)-10) * 3)))
+								| (uint32_t(sampleTime) << ((uint32_t(channel)-10) * 3));
 	}
 }
 
