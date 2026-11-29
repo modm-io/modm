@@ -67,7 +67,7 @@ modm::BitBangEncoderOutput<SignalA, SignalB, PositionType, PeriodicTimer, period
 					state = State::State3;
 					break;
 				case State::State1:
-					SignalA::reset();
+					SignalA::set();
 					state = State::State0;
 					break;
 				case State::State2:
@@ -75,7 +75,7 @@ modm::BitBangEncoderOutput<SignalA, SignalB, PositionType, PeriodicTimer, period
 					state = State::State1;
 					break;
 				case State::State3:
-					SignalA::set();
+					SignalA::reset();
 					state = State::State2;
 					break;
 			}
