@@ -46,6 +46,7 @@ Max31865<SpiMaster, Cs, pt>::readout()
 
 	config.set(Config::OneShot);
 	writeSingleRegister(Register::WriteConfiguration, config.value);
+	config.reset(Config::OneShot);	// self-clearing on the chip
 	modm::this_fiber::sleep_for(65ms);
 
 	// data.data = readTwoRegisters(Register::ReadRtdMsb);
