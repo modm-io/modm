@@ -188,6 +188,8 @@ modm::platform::Uart{{ id }}::read(uint8_t& data)
 	{
 		data = rxBuffer.get();
 		rxBuffer.pop();
+		// the ISR also pushes into rxBuffer, so lock it out while refilling
+		atomic::Lock lock;
 		// if the hardware buffer has been used, copy all into rxBuffer
 		while(!rx_fifo_empty() and rxBuffer.isNotFull())
 		{
@@ -195,7 +197,6 @@ modm::platform::Uart{{ id }}::read(uint8_t& data)
 		}
 		if (rxBuffer.isNotFull())
 		{
-			atomic::Lock lock;
 			uart{{ id }}_hw->imsc |= UART_UARTIMSC_RXIM_BITS | UART_UARTIMSC_RTIM_BITS;
 		}
 		return true;
@@ -229,6 +230,8 @@ std::size_t
 modm::platform::Uart{{ id }}::discardReceiveBuffer()
 {
 	std::size_t count(0);
+	// the ISR also reads the FIFO and pushes into rxBuffer
+	atomic::Lock lock;
 %% if options["buffer.rx"] > fifo_size
 	while(!rxBuffer.isEmpty())
 	{
@@ -241,6 +244,11 @@ modm::platform::Uart{{ id }}::discardReceiveBuffer()
 		(void)uart{{ id }}_hw->dr;
 		++count;
 	}
+%% if options["buffer.rx"] > fifo_size
+	// the ISR masks RX when rxBuffer is full, and read() only unmasks it
+	// when rxBuffer is not empty
+	uart{{ id }}_hw->imsc |= UART_UARTIMSC_RXIM_BITS | UART_UARTIMSC_RTIM_BITS;
+%% endif
 	return count;
 }
 
