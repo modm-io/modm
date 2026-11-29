@@ -70,7 +70,7 @@ modm::ui::Animation<T>::animateTo(T value, uint32_t time)
 	}
 
 	endValue = value;
-	animationTime = time;
+	animationTime = std::min<uint32_t>(time, std::numeric_limits<TimeType>::max());
 	previous = modm::Clock::now();
 	interpolation.initialize(currentValue, endValue, animationTime);
 	if (endValue == currentValue and handler) handler(currentValue);
