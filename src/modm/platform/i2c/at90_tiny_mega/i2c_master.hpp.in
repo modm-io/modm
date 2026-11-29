@@ -71,10 +71,11 @@ public:
 		// Prescalers: 1, 4, 16, 64
 		// SCL freq = CPU / (16 + 2 * TWBR * Pre)
 
+		// use the smallest prescaler that keeps TWBR <= 255
 		constexpr uint32_t pre = (
-				(baudrate * 64ul * 255ul < SystemClock::I2c) ? 64 : (
-				(baudrate * 16ul * 255ul < SystemClock::I2c) ? 16 : (
-				(baudrate *  4ul * 255ul < SystemClock::I2c) ?  4 :
+				(uint64_t(baudrate) * (16 + 2 * 255 * 16) < SystemClock::I2c) ? 64 : (
+				(uint64_t(baudrate) * (16 + 2 * 255 *  4) < SystemClock::I2c) ? 16 : (
+				(uint64_t(baudrate) * (16 + 2 * 255 *  1) < SystemClock::I2c) ?  4 :
 																1
 				)));
 
