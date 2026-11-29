@@ -67,10 +67,14 @@ protected:
  * @ingroup	modm_architecture_unaligned
  */
 template< typename T, typename U>
-unaligned_t< std::remove_pointer_t<T> >*
+auto*
 asUnaligned(U* value)
 {
-	return reinterpret_cast< unaligned_t< std::remove_pointer_t<T> >* >(value);
+	using V = unaligned_t< std::remove_cv_t< std::remove_pointer_t<T> > >;
+	if constexpr (std::is_const_v<U> or std::is_const_v< std::remove_pointer_t<T> >)
+		return reinterpret_cast< const V* >(value);
+	else
+		return reinterpret_cast< V* >(value);
 }
 
 }	// namespace modm
