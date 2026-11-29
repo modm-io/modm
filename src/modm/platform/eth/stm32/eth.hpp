@@ -405,7 +405,7 @@ public:
 
 			// NOTE: If the program hangs here check MII/RMII value.
 		}
-		if (not modm_assert_continue_fail_debug(timeout > 0, "eth.init",
+		if (not modm_assert_continue_fail_debug(timeout >= 0, "eth.init",
 				"ETH::initialize() timed out on software reset!", 1))
 			return false;
 
@@ -446,7 +446,7 @@ public:
 				break;
 			modm::delay_ms(1);
 		} while (timeout-- > 0);
-		if (timeout <= 0) {
+		if (timeout < 0) {
 			linkStatus = LinkStatus::Down;
 			return false;
 		}
@@ -595,7 +595,7 @@ public:
 				break;
 			modm::delay_ms(1);
 		} while (timeout-- > 0);
-		if (timeout <= 0)
+		if (timeout < 0)
 			return false;
 
 		// read auto-negotiation result
