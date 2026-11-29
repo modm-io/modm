@@ -65,7 +65,8 @@ class BoundedDeque
 	class Iterator;
 
 public:
-	using Index = std::conditional_t< (N >= 255), uint_fast16_t, uint_fast8_t >;
+	using Index = std::conditional_t< (N >= 255),
+			std::conditional_t< (N >= 65535), uint_fast32_t, uint_fast16_t >, uint_fast8_t >;
 	using Size = Index;
 
 	using value_type = T;
