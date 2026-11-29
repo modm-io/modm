@@ -64,8 +64,9 @@ public:
 	DeltaType
 	getDelta()
 	{
-		uint16_t current = Timer::getValue();
-		const DeltaType delta = current - last;
+		const Value current = Timer::getValue();
+		// Cast to the signed counter width first to handle the counter wrap
+		const DeltaType delta = std::make_signed_t<Value>(current - last);
 		last = current;
 
 		return delta;
@@ -73,6 +74,7 @@ public:
 
 
 private:
-	uint16_t last = 0;
+	using Value = decltype(Timer::getValue());
+	Value last = 0;
 };
 }  // namespace modm
