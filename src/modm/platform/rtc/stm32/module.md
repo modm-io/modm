@@ -5,9 +5,15 @@ in binary-coded decimal (BCD) format. Several optimized methods are provided to
 provide an efficient conversion from this hardware format to a software
 representation.
 
-The epoch of the RTC is chosen to be the 1st of January 1970 to be compatible
-with UNIX timestamps. Since the year is limited to two BCD digits, the RTC will
-roll over in 2070.
+The epoch of the timestamps is the 1st of January 1970 to be compatible with
+UNIX timestamps. The RTC hardware stores the year as two BCD digits and treats
+every year divisible by four as a leap year, so the year is stored relative to
+2000 and the RTC supports dates from 2000 until 2099.
+
+!!! warning "RTCs set with older modm versions"
+    Before 2026q4 the year was stored relative to 1970, which made the hardware
+    use the wrong leap years (it inserted a 29th of February in 2026). These
+    RTCs now read the year 30 years ahead and must be set again.
 
 Note that the RTC hardware has no support for time zones, so you have to handle
 that in software.

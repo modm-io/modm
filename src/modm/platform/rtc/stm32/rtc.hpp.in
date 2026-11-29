@@ -158,6 +158,9 @@ private:
 %% endif
 %#
 	static constexpr uint16_t epoch{1970};
+	/// The RTC treats every year divisible by four as a leap year, so the
+	/// stored two digit year must be relative to 2000 to match the calendar.
+	static constexpr uint16_t year_offset{2000};
 };
 
 } // namespace modm::platform
