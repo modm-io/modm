@@ -81,9 +81,9 @@ modm::GenericTimeout<Clock, Duration>::remaining() const
 {
 	if (_state == STOPPED)
 		return wide_signed_duration{0};
-	return  std::chrono::duration_cast<wide_signed_duration>(_interval) +
-			std::chrono::time_point_cast<wide_signed_duration>(_start) -
-			std::chrono::time_point_cast<wide_signed_duration>(now());
+	// Compute the elapsed time in the unsigned duration to handle the clock wrap
+	return  std::chrono::duration_cast<wide_signed_duration>(_interval) -
+			std::chrono::duration_cast<wide_signed_duration>(now() - _start);
 }
 
 template< class Clock, class Duration >
