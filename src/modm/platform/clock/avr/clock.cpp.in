@@ -34,6 +34,14 @@
 #	define TIMSK0 TIMSK
 #endif
 
+#ifndef TIFR0
+#	define TIFR0 TIFR
+#endif
+
+#ifndef OCF0A
+#	define OCF0A OCF0
+#endif
+
 bool
 modm::platform::SystemClock::enable()
 {
@@ -63,13 +71,11 @@ modm::platform::SystemClock::enable()
 
 static volatile uint32_t milli_time{0};
 static volatile uint32_t micro_time{0};
-static volatile uint8_t interrupt{false};
 
 MODM_ISR(TIMER0_COMPA)
 {
 	milli_time++;
 	micro_time += 1000ul;
-	interrupt = true;
 }
 
 // ----------------------------------------------------------------------------
@@ -85,12 +91,10 @@ modm::chrono::milli_clock::time_point modm_weak
 MODM_CHRONO_MILLI_CLOCK_NOW() noexcept
 {
 	uint32_t time;
-	do
-	{	// load opportunistically instead of with an atomic lock
-		interrupt = false;
+	{
+		modm::atomic::Lock lock;
 		time = milli_time;
 	}
-	while(interrupt);
 	return modm::chrono::milli_clock::time_point{modm::chrono::milli_clock::duration{time}};
 }
 
@@ -99,14 +103,14 @@ MODM_CHRONO_MICRO_CLOCK_NOW() noexcept
 {
 	uint32_t time;
 	uint8_t val;
-	do	// We cannot use an atomic lock here, the counter still overflows even
-	{	// if the interrupt hasn't happened yet. And then micro_time is 1000us
-		// behind thus giving a wrong time.
-		interrupt = false;
+	{
+		modm::atomic::Lock lock;
 		val = TCNT0;
 		time = micro_time;
+		// The counter still resets with interrupts disabled, so if the compare
+		// match interrupt is pending, read the counter again and add its period.
+		if (TIFR0 & (1 << OCF0A) and (val = TCNT0) != OCR0A) time += 1000ul;
 	}
-	while(interrupt);
 
 	time += uint16_t(val * uint16_t({{scaler}})) >> {{shift}};
 
