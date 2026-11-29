@@ -110,7 +110,7 @@ modm::platform::SpiMaster{{ id }}_Dma<DmaChannelRx, DmaChannelTx>::transfer(
 	while (true)
 	{
 		if (dmaError) break;
-		else if (not dmaTransmitComplete and not dmaReceiveComplete)
+		else if (not (dmaTransmitComplete and dmaReceiveComplete))
 			modm::this_fiber::yield();
 %% if "fifo" in features
 		else if (SpiHal{{ id }}::getInterruptFlags() & (SpiBase::InterruptFlag::Busy
