@@ -33,78 +33,60 @@ std::size_t
 modm::rtos::Queue<T>::getSize() const
 {
 	std::lock_guard<std::timed_mutex> lock(mutex);
-	deque.size();
+	return deque.size();
 }
 
 template <typename T>
 bool
-modm::rtos::Queue<T>::append(const T& item, uint32_t timeout = -1)
+modm::rtos::Queue<T>::append(const T& item, uint32_t timeout)
 {
-	if (!mutex.try_lock_for(std::chrono::milliseconds(timeout)) ||
-			deque.size() >= maxSize) {
+	std::unique_lock<std::timed_mutex> lock(mutex, std::chrono::milliseconds(timeout));
+	if (not lock or deque.size() >= maxSize) {
 		return false;
 	}
 
 	deque.push_back(item);
-	mutex.unlock();
-}
-
-template <typename T>
-bool
-modm::rtos::Queue<T>::prepend(const T& item, uint32_t timeout = -1)
-{
-	if (!mutex.try_lock_for(std::chrono::milliseconds(timeout))) {
-		return false;
-	}
-
-	if (deque.empty()) {
-		mutex.unlock();
-		return false;
-	}
-
-	deque.push_front(item);
-	mutex.unlock();
-
-	return false;
-}
-
-// ----------------------------------------------------------------------------
-template <typename T>
-bool
-modm::rtos::Queue<T>::peek(T& item, uint32_t timeout = -1) const
-{
-	if (!mutex.try_lock_for(std::chrono::milliseconds(timeout))) {
-		return false;
-	}
-
-	if (deque.empty()) {
-		mutex.unlock();
-		return false;
-	}
-
-	item = deque.front();
-
-	mutex.unlock();
 	return true;
 }
 
 template <typename T>
 bool
-modm::rtos::Queue<T>::get(T& item, uint32_t timeout = -1)
+modm::rtos::Queue<T>::prepend(const T& item, uint32_t timeout)
 {
-	if (!mutex.try_lock_for(std::chrono::milliseconds(timeout))) {
+	std::unique_lock<std::timed_mutex> lock(mutex, std::chrono::milliseconds(timeout));
+	if (not lock or deque.size() >= maxSize) {
 		return false;
 	}
 
-	if (deque.empty()) {
-		mutex.unlock();
+	deque.push_front(item);
+	return true;
+}
+
+// ----------------------------------------------------------------------------
+template <typename T>
+bool
+modm::rtos::Queue<T>::peek(T& item, uint32_t timeout) const
+{
+	std::unique_lock<std::timed_mutex> lock(mutex, std::chrono::milliseconds(timeout));
+	if (not lock or deque.empty()) {
+		return false;
+	}
+
+	item = deque.front();
+	return true;
+}
+
+template <typename T>
+bool
+modm::rtos::Queue<T>::get(T& item, uint32_t timeout)
+{
+	std::unique_lock<std::timed_mutex> lock(mutex, std::chrono::milliseconds(timeout));
+	if (not lock or deque.empty()) {
 		return false;
 	}
 
 	item = deque.front();
 	deque.pop_front();
-
-	mutex.unlock();
 	return true;
 }
 

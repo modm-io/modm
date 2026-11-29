@@ -86,4 +86,6 @@ namespace modm
 	}
 }
 
+#include "queue_impl.hpp"
+
 #endif // MODM_STDLIB_QUEUE_HPP
