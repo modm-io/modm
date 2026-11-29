@@ -353,7 +353,7 @@ public:
 
 private:
 	bool
-	writeCommand(Command command, uint16_t timeout = 1);
+	writeCommand(Command command, uint16_t wait_ms = 1);
 
 	bool
 	readPostData(Command command, uint8_t offset, uint8_t readSize);
