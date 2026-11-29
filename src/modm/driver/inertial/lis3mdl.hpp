@@ -79,8 +79,8 @@ public:
 	{
 		Rate_0_625_Hz = 0x00,	///< 0.625 Hz
 		Rate_1_25_Hz = 0x04,	///< 1.25 Hz
-		Rate_2_5_Hz = 0x80,		///< 2.5 Hz
-		Rate_5_Hz = 0xC0,		///< 5 Hz
+		Rate_2_5_Hz = 0x08,		///< 2.5 Hz
+		Rate_5_Hz = 0x0C,		///< 5 Hz
 		Rate_10_Hz = 0x10,		///< 10 Hz
 		Rate_20_Hz = 0x14,		///< 20 Hz
 		Rate_40_Hz = 0x18,		///< 40 Hz
@@ -102,7 +102,7 @@ public:
 		UltraHighPerformance = 0x03 //< 115 Hz
 	};
 	//This is the definition of the Highspeed modes for the Y and X axes. Z axis is in register 4
-	using HighSpeedModes_t = modm::Configuration<Control1_t, HighSpeedModes, Bit2 | Bit1, 4>;
+	using HighSpeedModes_t = modm::Configuration<Control1_t, HighSpeedModes, 0b11, 5>;
 
 // ----------------------------------------------------------------------------
 
@@ -122,9 +122,9 @@ public:
 	Scale : uint8_t
 	{
 		Scale_4_gauss = 0x00,	///< 4 gauss
-		Scale_8_gauss = 0x40,	///< 8 gauss
-		Scale_12_gauss = 0x80,	///< 12 gauss
-		Scale_16_gauss = 0xC0,	///< 16 gauss
+		Scale_8_gauss = 0x20,	///< 8 gauss
+		Scale_12_gauss = 0x40,	///< 12 gauss
+		Scale_16_gauss = 0x60,	///< 16 gauss
 	};
 	using Scale_t = modm::Configuration<Control2_t, Scale, Bit6 | Bit5 >;
 
@@ -162,7 +162,7 @@ public:
 	};
 	MODM_FLAGS8(Control4);
 	// The configuration for the high speed mode of the Z axis, see register 1 for Y and Z axes
-	using HighSpeedModesZ_t = modm::Configuration<Control4_t, HighSpeedModes, Bit2 | Bit1, 2>;
+	using HighSpeedModesZ_t = modm::Configuration<Control4_t, HighSpeedModes, 0b11, 2>;
 
 // ----------------------------------------------------------------------------
 
@@ -196,10 +196,10 @@ public:
 protected:
 	// Conversion table to convert raw acceleration values to physical
 	static constexpr float convTable [4] =	{
-												0.00012207f,  // Conversion for 4 gauss scale
-												0.000244141f, // Conversion for 8 gauss scale
-												0.000366211f, // Conversion for 12 gauss scale
-												0.000488281f  // Conversion for 16 gauss scale
+												1.f / 6842,   // Conversion for 4 gauss scale
+												1.f / 3421,   // Conversion for 8 gauss scale
+												1.f / 2281,   // Conversion for 12 gauss scale
+												1.f / 1711    // Conversion for 16 gauss scale
 												};
 	/// @endcond
 }; // struct lis3mdl
