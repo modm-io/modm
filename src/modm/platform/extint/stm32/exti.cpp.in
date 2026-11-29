@@ -28,13 +28,13 @@ void Exti::irq(uint32_t mask)
 	while(flags)
 	{
 		const uint8_t lmb = 31ul - __builtin_clz(flags);
-		if (auto& fn = handlers[lmb]; fn) fn(lmb);
 %% if separate_flags
 		EXTI->FPR1 = 1ul << lmb;
 		EXTI->RPR1 = 1ul << lmb;
 %% else
 		EXTI->{{core_bank}}PR{{pf}} = 1ul << lmb;
 %% endif
+		if (auto& fn = handlers[lmb]; fn) fn(lmb);
 		flags &= ~(1ul << lmb);
 	}
 }
