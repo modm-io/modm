@@ -112,7 +112,7 @@ public:
 		rdoRegStatusData.MaxCurrent *= 10;
 		rdoRegStatusData.OperatingCurrent = ((buffer2[1] & 0b1111'1100) >> 2) | ((buffer2[2] & 0b1111) << 6);
 		rdoRegStatusData.OperatingCurrent *= 10;
-		rdoRegStatusData.ObjectPos = (buffer2[3] & 0b0110'0000) >> 5;
+		rdoRegStatusData.ObjectPos = (buffer2[3] >> 4) & 0b111;
 
 		return rdoRegStatusData;
 	}
