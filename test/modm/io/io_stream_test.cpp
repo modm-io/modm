@@ -637,3 +637,11 @@ IoStreamTest::testTm()
 	(*stream) << tm;
 	TEST_ASSERT_EQUALS_ARRAY("2026-01-15 01:02:03", device.buffer, 19);
 }
+
+void
+IoStreamTest::testDuration()
+{
+	(*stream) << std::chrono::duration<int16_t, std::deca>(3);
+	TEST_ASSERT_EQUALS_ARRAY("3das", device.buffer, 4);
+	TEST_ASSERT_EQUALS(device.bytesWritten, 4U);
+}

@@ -161,7 +161,7 @@ operator << (modm::IOStream& s, const std::chrono::duration<Rep, Period>& d)
 	if constexpr (std::is_same_v<typename Period::type, std::centi>)		s << "cs";
 	if constexpr (std::is_same_v<typename Period::type, std::deci>)			s << "ds";
 	if constexpr (std::is_same_v<typename Period::type, std::ratio<1>>)		s << 's';
-	if constexpr (std::is_same_v<typename Period::type, std::deca>)			s << "as";
+	if constexpr (std::is_same_v<typename Period::type, std::deca>)			s << "das";
 	if constexpr (std::is_same_v<typename Period::type, std::hecto>)		s << "hs";
 	if constexpr (std::is_same_v<typename Period::type, std::kilo>)			s << "ks";
 	if constexpr (std::is_same_v<typename Period::type, std::mega>)			s << "Ms";

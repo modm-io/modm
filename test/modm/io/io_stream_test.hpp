@@ -172,6 +172,9 @@ public:
 	void
 	testTm();
 
+	void
+	testDuration();
+
 private:
 	modm::IOStream *stream;
 };
