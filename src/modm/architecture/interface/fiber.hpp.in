@@ -182,7 +182,15 @@ poll_until(std::chrono::time_point<Clock, Duration> sleep_time, Function &&condi
 	if (std::forward<Function>(condition)()) return true;
 
 	const auto start = Clock::now();
-	const auto sleep_duration = sleep_time - start;
+	auto sleep_duration = sleep_time - start;
+	// With an unsigned clock rep a sleep time in the past wraps around to a
+	// very long duration, so treat more than half the range as "in the past".
+	using Rep = typename decltype(sleep_duration)::rep;
+	if constexpr (std::is_unsigned_v<Rep>)
+	{
+		if (static_cast<std::make_signed_t<Rep>>(sleep_duration.count()) < 0)
+			sleep_duration = sleep_duration.zero();
+	}
 	do {
 		modm::this_fiber::yield();
 		if (std::forward<Function>(condition)()) return true;
