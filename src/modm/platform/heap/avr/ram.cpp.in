@@ -167,7 +167,7 @@ freeMemory(void *ptr)
 	uint16_t freeSlots = slots;
 
 	// check whether the slots above are free
-	slots = *(p + slots * BLOCK_SIZE);
+	slots = (p + slots * BLOCK_SIZE < currentHeapEnd) ? *(p + slots * BLOCK_SIZE) : 0;
 	if (slots < 0) {
 		freeSlots += -slots;
 	}
