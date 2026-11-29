@@ -120,7 +120,7 @@ private:
 			int_fast16_t delta = (static_cast<int_fast16_t>(end) - begin) << 7;
 			if (delta)
 			{
-				deltaValue = delta / static_cast<int_fast16_t>(steps);
+				deltaValue = delta / static_cast<int32_t>(steps);
 				if (deltaValue == 0) deltaValue = delta > 0 ? 1 : -1;
 				accumulatedValue = (static_cast<uint_fast16_t>(begin) << 7) + deltaValue / 2;
 			}
@@ -223,7 +223,7 @@ private:
 			int64_t delta = (static_cast<int64_t>(end) - begin) << 16;
 			if (delta)
 			{
-				deltaValue = delta / static_cast<int32_t>(steps);
+				deltaValue = delta / static_cast<int64_t>(steps);
 				if (deltaValue == 0) deltaValue = delta > 0 ? 1 : -1;
 				accumulatedValue = (static_cast<uint64_t>(begin) << 16) + deltaValue / 2;
 			}

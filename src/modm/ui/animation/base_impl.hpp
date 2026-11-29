@@ -115,7 +115,10 @@ modm::ui::Animation<T>::update()
 			while (delta--) interpolation.step();
 
 			// get the calculated value for this step
-			const T newValue = interpolation.getValue();
+			T newValue = interpolation.getValue();
+			// the ramp may be steeper than requested, do not overshoot the end value
+			if (currentValue == endValue or (currentValue < endValue) != (newValue < endValue))
+				newValue = endValue;
 
 			if (currentValue != newValue)
 			{
