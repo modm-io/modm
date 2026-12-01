@@ -121,7 +121,8 @@ public:
 	bool
 	initialize();
 
-	// @param	rate	Update rate in Hz: 1 to 33.
+	// @param	rate	Update rate in Hz: 1 to 10. The resolution limits the
+	//					actual rate, a 12-bit conversion takes 750ms.
 	bool
 	setUpdateRate(uint8_t rate);
 
@@ -177,11 +178,16 @@ private:
 	bool
 	setLimitRegister(Command cmd, float temperature);
 
+	/// maximum conversion time: 93.75ms for 9 bits, doubling with every bit
+	void
+	updateConversionTime()
+	{ conversionTime = modm::ShortDuration(94 << uint8_t(Resolution_t::get(config))); }
+
 	Data &data;
 	uint8_t buffer[3];
 	Config_t config{0};
 
-	modm::ShortDuration conversionTime{232ms};
+	modm::ShortDuration conversionTime{752ms};
 	modm::ShortPeriodicTimer timer{250ms};
 };
 

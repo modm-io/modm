@@ -28,7 +28,10 @@ bool
 modm::Ds1631<I2cMaster>::initialize()
 {
 	buffer[0] = uint8_t(Command::Configuration);
-	return I2cDevice<I2cMaster>::writeRead(buffer, 1, &config, 1);
+	if (not I2cDevice<I2cMaster>::writeRead(buffer, 1, &config.value, 1))
+		return false;
+	updateConversionTime();
+	return true;
 }
 
 template < typename I2cMaster >
@@ -37,7 +40,8 @@ modm::Ds1631<I2cMaster>::update()
 {
 	if (timer.execute())
 	{
-		if (config.none(Config::OneShot))
+		// in continuous mode the conversions were started by setUpdateRate()
+		if (config.any(Config::OneShot))
 		{
 			startConversion();
 			modm::this_fiber::sleep_for(std::chrono::milliseconds(conversionTime.count()));
@@ -53,11 +57,12 @@ template < typename I2cMaster >
 bool
 modm::Ds1631<I2cMaster>::setUpdateRate(uint8_t rate)
 {
-	// clamp conversion rate to max 33Hz (=~30ms)
+	// clamp update rate to max 10Hz, the 9-bit conversion takes 94ms
 	if (rate == 0) rate = 1;
-	if (rate > 33) rate = 33;
+	if (rate > 10) rate = 10;
 
-	if (config.any(Config::OneShot))
+	// in continuous mode the conversions only need to be started once
+	if (config.none(Config::OneShot))
 	{
 		if (not startConversion())
 			return false;
@@ -72,6 +77,7 @@ bool
 modm::Ds1631<I2cMaster>::setResolution(Resolution resolution)
 {
 	Resolution_t::set(config, resolution);
+	updateConversionTime();
 
 	return writeConfiguration();
 }

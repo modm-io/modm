@@ -62,7 +62,8 @@ modm::Tmp175<I2cMaster>::setResolution(Resolution resolution)
 {
 	Resolution_t::set(reinterpret_cast<Config1_t&>(this->config_msb), resolution);
 
-	conversionTime = modm::ShortDuration((uint8_t(resolution) + 1) * 29);
+	// maximum conversion time: 37.5ms for 9 bits, doubling with every bit
+	conversionTime = modm::ShortDuration(38 << uint8_t(resolution));
 
 	return writeConfiguration();
 }
