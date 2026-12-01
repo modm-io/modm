@@ -132,10 +132,8 @@ bool
 modm::Ds1631<I2cMaster>::setLimitRegister(Command cmd, float temperature)
 {
 	{
-		uint8_t res = uint8_t(Resolution_t::get(config));
-
-		int16_t temp = temperature * (2 << res);
-		temp <<= 4 + res;
+		// same format as the temperature register for all resolutions
+		const int16_t temp = temperature * 256.f;
 
 		buffer[0] = uint8_t(cmd);
 		buffer[1] = (temp >> 8);
