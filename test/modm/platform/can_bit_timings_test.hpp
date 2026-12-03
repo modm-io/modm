@@ -19,5 +19,8 @@ class CanBitTimingsTest : public unittest::TestSuite
 {
 public:
 	void
-	testPrecalculatedValues();
+	testRules();
+
+	void
+	testExamples();
 };
