@@ -204,6 +204,7 @@ Mc33xs2410<SpiMaster, Cs, MaxDevices>::transfer(std::span<const Command> command
 	for (uint8_t ii = 0; ii < devices_; ii++) next[ii] = find(ii, 0);
 
 	bool valid{true};
+	bool first{true};
 	while (true)
 	{
 		bool work{false};
@@ -220,7 +221,10 @@ Mc33xs2410<SpiMaster, Cs, MaxDevices>::transfer(std::span<const Command> command
 
 		for (uint8_t ii = 0; ii < devices_; ii++)
 		{
-			if ((rx[ii] >> 14) == 0b11) valid = false;
+			const auto status = SpiStatus(rx[ii] >> 14);
+			if (status == SpiStatus::InvalidSpi) valid = false;
+			// Only the first frame after an SPI gap reports the watchdog
+			if (first) status_[ii] = status;
 			// This frame answers the command of the previous one
 			if (results[ii]) *results[ii] = rx[ii] & 0x3FFF;
 			results[ii] = nullptr;
@@ -233,6 +237,7 @@ Mc33xs2410<SpiMaster, Cs, MaxDevices>::transfer(std::span<const Command> command
 				next[ii] = find(ii, next[ii] + 1);
 			}
 		}
+		first = false;
 	}
 }
 

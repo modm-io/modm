@@ -266,7 +266,12 @@ struct mc33xs2410
 	IrqFlag : uint8_t
 	{
 		ChargePumpFault = Bit7,
+		/// Not latched in ISR_IRQ on hardware, see Mc33xs2410::lastStatus()
 		WatchdogTimeout = Bit5,
+		/// Setting this bit in EN_IRQ_SPI also enables the toggle bit check:
+		/// the device then ignores every frame that does not toggle TB (bit 14
+		/// of MOSI), and all reads return 0. This driver never toggles TB, so
+		/// do not enable it.
 		SpiToggleBitError = Bit4,
 		SafeModeTransition = Bit3,
 		Overtemperature = Bit2,
@@ -279,6 +284,7 @@ struct mc33xs2410
 	enum class
 	WarnFlag : uint8_t
 	{
+		/// Not latched in ISR_WARN on hardware, see Mc33xs2410::lastStatus()
 		Watchdog = Bit7,
 		Overtemperature = Bit6,
 		Overcurrent = Bit5,
@@ -289,6 +295,16 @@ struct mc33xs2410
 		VpwrUndervoltage = Bit0,
 	};
 	MODM_FLAGS8(WarnFlag);
+
+	/// Device status in bits 15-14 (ST1-ST0) of every MISO frame
+	enum class
+	SpiStatus : uint8_t
+	{
+		None = 0b00,		///< Nothing to report
+		Warning = 0b01,		///< WARN interrupt
+		Interrupt = 0b10,	///< IRQ interrupt, priority over WARN
+		InvalidSpi = 0b11,	///< Invalid SPI communication (ISPI), the frame was ignored
+	};
 
 
 	/// Watchdog timer control register (WDT_REG, 14h control bank)
@@ -661,6 +677,21 @@ public:
 	bool
 	transfer(std::span<const Command> commands);
 
+	/// Status bits (ST1-ST0) that \c device reported in the first frame of
+	/// the last transfer() of the chain. Every register access goes through
+	/// transfer(), so all functions above update this for every device.
+	///
+	/// Use this to detect an SPI watchdog warning or timeout: the device only
+	/// reports them in the status bits of the first frame after the SPI gap,
+	/// since that frame already restarts the watchdog. They are not latched in
+	/// ISR_WARN or ISR_IRQ, even when unmasked in EN_WARN_SPI/EN_IRQ_SPI.
+	/// With a 128 ms warning and a 256 ms timeout period in WDT_REG, three
+	/// daisy-chained devices reported SpiStatus::Warning after a 150 ms gap
+	/// and SpiStatus::Interrupt after a 300 ms gap.
+	SpiStatus
+	lastStatus(uint8_t device = 0) const
+	{ return device < devices_ ? status_[device] : SpiStatus::None; }
+
 private:
 	void
 	writeRegister(uint8_t device, Register reg, uint8_t data);
@@ -683,6 +714,7 @@ private:
 
 	uint16_t tx[MaxDevices] = {};
 	uint16_t rx[MaxDevices] = {};
+	SpiStatus status_[MaxDevices] = {};
 	uint8_t buffer[2 * MaxDevices];
 	uint8_t devices_;
 };
