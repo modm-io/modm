@@ -118,7 +118,7 @@ private:
 	static inline volatile ErrorCallback errorCallback_ = nullptr;
 	static inline bool messageRamInitialized_{false};
 
-	static void
+	static bool
 	initializeWithPrescaler(
 			CanBitTimingConfiguration standardTimings,
 			std::optional<CanBitTimingConfiguration> fdDataTimings,
@@ -172,6 +172,8 @@ public:
 	 * 			mode the oldest frame of a full FIFO is dropped when
 	 * 			reading, since it may be overwritten while it is read.
 	 *
+	 * \return	false if the controller did not enter the initialization mode
+	 *
 	 * \warning	Has to called after connect(), but before any
 	 * 			other function from this class!
 	 */
@@ -181,7 +183,7 @@ public:
 		percent_t tolerance=pct(1),
 		bitrate_t fastDataBitrate=0 // 0: FDCAN mode disabled
 	>
-	static inline void
+	static inline bool
 	initialize(	uint32_t interruptPriority, Mode startupMode = Mode::Normal,
 				bool overwriteOnOverrun = false)
 	{
@@ -391,9 +393,11 @@ private:
 
 	struct EnterInitMode
 	{
-		EnterInitMode()
+		bool entered{false};
+
+		/// @param check asserts that the initialization mode is entered
+		EnterInitMode(bool check = true)
 		{
-			bool entered{false};
 			int deadlockPreventer = 10'000; // max ~10ms
 			while (not entered and deadlockPreventer-- > 0)
 			{
@@ -411,7 +415,7 @@ private:
 					entered = true;
 				}
 			}
-			modm_assert(entered, "can.{{ id }}.init", "timeout expired");
+			if (check) modm_assert(entered, "can.{{ id }}.init", "timeout expired");
 		}
 
 		~EnterInitMode()

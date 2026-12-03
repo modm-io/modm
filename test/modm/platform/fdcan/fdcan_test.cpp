@@ -19,7 +19,7 @@ using namespace modm::platform;
 void
 FdcanTest::testSendReceive()
 {
-	Fdcan1::initialize<Board::SystemClock, 500_kbps, 1_pct>(9, Fdcan1::Mode::TestInternalLoopback);
+	TEST_ASSERT_TRUE((Fdcan1::initialize<Board::SystemClock, 500_kbps, 1_pct>(9, Fdcan1::Mode::TestInternalLoopback)));
 	// receive all extended messages
 	Fdcan1::setExtendedFilter(0, Fdcan1::FilterConfig::Fifo1,
 			modm::can::ExtendedIdentifier(0),
@@ -46,7 +46,7 @@ FdcanTest::testSendReceive()
 void
 FdcanTest::testFilters()
 {
-	Fdcan1::initialize<Board::SystemClock, 500_kbps, 1_pct>(9, Fdcan1::Mode::TestInternalLoopback);
+	TEST_ASSERT_TRUE((Fdcan1::initialize<Board::SystemClock, 500_kbps, 1_pct>(9, Fdcan1::Mode::TestInternalLoopback)));
 	// receive all extended messages
 	Fdcan1::setExtendedFilter(0, Fdcan1::FilterConfig::Fifo1,
 			modm::can::ExtendedIdentifier(0),
@@ -73,7 +73,7 @@ FdcanTest::testFilters()
 void
 FdcanTest::testBuffers()
 {
-	Fdcan1::initialize<Board::SystemClock, 500_kbps, 1_pct>(9, Fdcan1::Mode::TestInternalLoopback);
+	TEST_ASSERT_TRUE((Fdcan1::initialize<Board::SystemClock, 500_kbps, 1_pct>(9, Fdcan1::Mode::TestInternalLoopback)));
 	// receive all extended messages
 	Fdcan1::setExtendedFilter(0, Fdcan1::FilterConfig::Fifo1,
 			modm::can::ExtendedIdentifier(0),

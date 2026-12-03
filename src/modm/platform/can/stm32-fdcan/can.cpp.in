@@ -197,7 +197,7 @@ sendQueuedMessages()
 
 }
 
-void
+bool
 modm::platform::Fdcan{{ id }}::initializeWithPrescaler(
 		CanBitTimingConfiguration standardTimings,
 		std::optional<CanBitTimingConfiguration> fdDataTimings,
@@ -206,7 +206,8 @@ modm::platform::Fdcan{{ id }}::initializeWithPrescaler(
 	Rcc::enable<Peripheral::Fdcan1>();
 
 	std::optional<EnterInitMode> init;
-	init.emplace();
+	init.emplace(false);
+	if (not init->entered) return false;
 
 	// Configure nominal bitrate
 	{{ reg }}->NBTP =
@@ -320,6 +321,7 @@ modm::platform::Fdcan{{ id }}::initializeWithPrescaler(
 	modm::atomic::Lock lock;
 	sendQueuedMessages();
 %% endif
+	return true;
 }
 
 // line 0 used as TX and error interrupt
