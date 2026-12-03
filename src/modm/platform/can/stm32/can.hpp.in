@@ -74,7 +74,7 @@ public:
 private:
 	/// Private Initializer with computed prescaler and timing constants
 	static bool
-	initializeWithPrescaler(uint16_t prescaler, uint8_t bs1, uint8_t bs2,
+	initializeWithPrescaler(uint16_t prescaler, uint8_t bs1, uint8_t bs2, uint8_t sjw,
 			uint32_t interruptPriority, Mode startupMode, bool overwriteOnOverrun);
 public:
 	template< class... Signals >
@@ -121,6 +121,7 @@ public:
 			Timings::getPrescaler(),
 			Timings::getBS1(),
 			Timings::getBS2(),
+			Timings::getSJW(),
 			interruptPriority,
 			startupMode,
 			overwriteOnOverrun);
