@@ -19,6 +19,9 @@ public:
 	testSendReceive();
 
 	void
+	testFlexibleData();
+
+	void
 	testFilters();
 
 	void

@@ -40,7 +40,39 @@ FdcanTest::testSendReceive()
 	TEST_ASSERT_EQUALS(receivedMessage.getLength(), 7);
 	TEST_ASSERT_TRUE(receivedMessage.isExtended());
 	TEST_ASSERT_FALSE(receivedMessage.isRemoteTransmitRequest());
-	TEST_ASSERT_TRUE(std::equal(std::begin(data), std::begin(data) + 7, message.data));
+	TEST_ASSERT_TRUE(std::equal(std::begin(data), std::begin(data) + 7, receivedMessage.data));
+}
+
+void
+FdcanTest::testFlexibleData()
+{
+	TEST_ASSERT_TRUE((Fdcan1::initialize<Board::SystemClock, 500_kbps, 1_pct, 5_Mbps>(
+			9, Fdcan1::Mode::TestInternalLoopback)));
+	// the data phase uses the transmitter delay compensation with prescaler 1
+	TEST_ASSERT_TRUE(FDCAN1->DBTP & FDCAN_DBTP_TDC);
+	TEST_ASSERT_EQUALS(uint32_t(FDCAN1->DBTP & FDCAN_DBTP_DBRP), 0u);
+	Fdcan1::setExtendedFilter(0, Fdcan1::FilterConfig::Fifo1,
+			modm::can::ExtendedIdentifier(0),
+			modm::can::ExtendedMask(0));
+
+	modm::can::Message message{0x1234567, modm::can::Message::capacity};
+	message.setFlexibleData();
+	message.setBitRateSwitching();
+	for (uint8_t ii = 0; ii < message.getLength(); ++ii) message.data[ii] = ii * 7;
+	TEST_ASSERT_TRUE(Fdcan1::sendMessage(message));
+
+	modm::delay_ms(1);
+
+	modm::can::Message receivedMessage;
+	TEST_ASSERT_TRUE(Fdcan1::getMessage(receivedMessage));
+	TEST_ASSERT_EQUALS(receivedMessage.getIdentifier(), 0x1234567u);
+	TEST_ASSERT_EQUALS(receivedMessage.getLength(), message.getLength());
+	TEST_ASSERT_TRUE(receivedMessage.isFlexibleData());
+	TEST_ASSERT_TRUE(receivedMessage.isBitRateSwitching());
+	TEST_ASSERT_TRUE(std::equal(message.data, message.data + message.getLength(), receivedMessage.data));
+	// no protocol error in the data phase: 0 or 7 (unchanged since read)
+	const uint32_t dataError = (FDCAN1->PSR & FDCAN_PSR_DLEC) >> FDCAN_PSR_DLEC_Pos;
+	TEST_ASSERT_TRUE(dataError == 0 or dataError == 7);
 }
 
 void

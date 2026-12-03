@@ -223,8 +223,17 @@ modm::platform::Fdcan{{ id }}::initializeWithPrescaler(
 			((timings.sjw - 1) << FDCAN_DBTP_DSJW_Pos) |
 			((timings.bs2 - 1) << FDCAN_DBTP_DTSEG2_Pos) |
 			((timings.bs1 - 1) << FDCAN_DBTP_DTSEG1_Pos) |
-			((timings.prescaler - 1) << FDCAN_DBTP_DBRP_Pos)/* |
-			FDCAN_DBTP_TDC*/; // enable "Transceiver Delay Compensation"
+			((timings.prescaler - 1) << FDCAN_DBTP_DBRP_Pos);
+		// Transmitter delay compensation: the transmitter checks its bits at a
+		// secondary sample point, delayed by the measured transceiver loop
+		// delay, since short data bits are shorter than the loop delay.
+		// The offset puts it at the sample point, in FDCAN clock periods.
+		// ISO 11898-1 only allows it with a data prescaler of 1 or 2.
+		const uint32_t offset = timings.prescaler * (1 + timings.bs1);
+		if (timings.prescaler <= 2 and offset <= (FDCAN_TDCR_TDCO_Msk >> FDCAN_TDCR_TDCO_Pos)) {
+			{{ reg }}->TDCR = offset << FDCAN_TDCR_TDCO_Pos;
+			{{ reg }}->DBTP |= FDCAN_DBTP_TDC;
+		}
 	}
 
 	// Timestamp: FDCAN internal counter with prescaler=1
