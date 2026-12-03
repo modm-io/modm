@@ -12,6 +12,7 @@
 #pragma once
 
 #include <stdint.h>
+#include <optional>
 
 namespace modm
 {
@@ -19,14 +20,17 @@ namespace modm
 /// @ingroup modm_math_utils
 /// @{
 
-constexpr uint32_t
+/// Converts up to 8 BCD digits to their decimal value.
+/// @returns std::nullopt if any nibble is larger than 9.
+constexpr std::optional<uint32_t>
 fromBcd(uint32_t bcd)
 {
 	uint32_t decimal = 0;
-	for (uint32_t multiplier = 1; bcd; multiplier *= 10)
+	for (uint32_t multiplier = 1; bcd; multiplier *= 10, bcd >>= 4)
 	{
-		decimal += (bcd & 0b1111) * multiplier;
-		bcd >>= 4;
+		const uint32_t digit = bcd & 0xf;
+		if (digit > 9) return std::nullopt;
+		decimal += digit * multiplier;
 	}
 	return decimal;
 }

@@ -16,17 +16,26 @@
 void
 BcdTest::testFromBcd()
 {
-	TEST_ASSERT_EQUALS(modm::fromBcd(0x01), 0x01U);
-	TEST_ASSERT_EQUALS(modm::fromBcd(0x02), 0x02U);
-	TEST_ASSERT_EQUALS(modm::fromBcd(0x03), 0x03U);
-	TEST_ASSERT_EQUALS(modm::fromBcd(0x04), 0x04U);
-	TEST_ASSERT_EQUALS(modm::fromBcd(0x05), 0x05U);
-	TEST_ASSERT_EQUALS(modm::fromBcd(0x06), 0x06U);
-	TEST_ASSERT_EQUALS(modm::fromBcd(0x07), 0x07U);
-	TEST_ASSERT_EQUALS(modm::fromBcd(0x08), 0x08U);
-	TEST_ASSERT_EQUALS(modm::fromBcd(0x09), 0x09U);
-	TEST_ASSERT_EQUALS(modm::fromBcd(0x123456), 123456U);
-	TEST_ASSERT_EQUALS(modm::fromBcd(0x99999999), 99999999U);
+	TEST_ASSERT_EQUALS(modm::fromBcd(0x01).value_or(UINT32_MAX), 0x01U);
+	TEST_ASSERT_EQUALS(modm::fromBcd(0x02).value_or(UINT32_MAX), 0x02U);
+	TEST_ASSERT_EQUALS(modm::fromBcd(0x03).value_or(UINT32_MAX), 0x03U);
+	TEST_ASSERT_EQUALS(modm::fromBcd(0x04).value_or(UINT32_MAX), 0x04U);
+	TEST_ASSERT_EQUALS(modm::fromBcd(0x05).value_or(UINT32_MAX), 0x05U);
+	TEST_ASSERT_EQUALS(modm::fromBcd(0x06).value_or(UINT32_MAX), 0x06U);
+	TEST_ASSERT_EQUALS(modm::fromBcd(0x07).value_or(UINT32_MAX), 0x07U);
+	TEST_ASSERT_EQUALS(modm::fromBcd(0x08).value_or(UINT32_MAX), 0x08U);
+	TEST_ASSERT_EQUALS(modm::fromBcd(0x09).value_or(UINT32_MAX), 0x09U);
+	TEST_ASSERT_EQUALS(modm::fromBcd(0x123456).value_or(UINT32_MAX), 123456U);
+	TEST_ASSERT_EQUALS(modm::fromBcd(0x99999999).value_or(UINT32_MAX), 99999999U);
+	TEST_ASSERT_EQUALS(modm::fromBcd(0).value_or(UINT32_MAX), 0U);
+
+	TEST_ASSERT_FALSE(modm::fromBcd(0x1a));
+	TEST_ASSERT_FALSE(modm::fromBcd(0xa0));
+	TEST_ASSERT_FALSE(modm::fromBcd(0xff));
+	TEST_ASSERT_FALSE(modm::fromBcd(0xf0000000));
+
+	static_assert(modm::fromBcd(0x59) == 59u);
+	static_assert(not modm::fromBcd(0x5a));
 }
 
 void
