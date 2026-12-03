@@ -163,13 +163,15 @@ struct ltc2499
 			return static_cast<float>(getValue()) * vref / static_cast<float>(1 << 25);
 		}
 
-		/// The raw 24-bit result field (DATAOUT24 in the datasheet), used by
-		/// the temperature formulas below. Unlike getValue(), this is not
-		/// converted from offset-binary to a signed value, since the PTAT
-		/// signal is always a small positive fraction of VREF.
+		/// The 24-bit result (DATAOUT24 in the datasheet) used by the
+		/// temperature formulas below: the MSB and the 23 bits after it (bits
+		/// 30 to 7), so one LSB is VREF / 2^24 (314 LSB/K at VREF = 5V).
+		/// Unlike getValue(), this is not converted from offset-binary to a
+		/// signed value, since the PTAT signal is always a small positive
+		/// fraction of VREF.
 		constexpr uint32_t
 		getRawResult24() const
-		{ return (getRawValue() >> 6) & 0xFFFFFF; }
+		{ return (getRawValue() >> 7) & 0xFFFFFF; }
 
 		/// Converts a temperature-sensor reading (see `Ltc2499::readTemperature()`)
 		/// to Kelvin, given the reference voltage.
@@ -200,10 +202,11 @@ protected:
 				| (speed == SpeedMode::Speed2x ? 0x08 : 0x00); // SPD
 	}
 
-	/// First input byte that keeps the previously selected channel instead
-	/// of selecting a new one (preamble "10", EN = 0), used when only the
-	/// configuration (e.g. for a temperature reading) needs to be updated.
-	static constexpr uint8_t KeepChannel = 0x80;
+	/// First input byte of a temperature measurement (preamble "10", EN = 1).
+	/// The second byte (EN2, IM) is only loaded with EN = 1, with EN = 0 the
+	/// device keeps its previous configuration (datasheet table 4). IM = 1
+	/// overrides the selected input, so any input works, this one is CH0-CH1.
+	static constexpr uint8_t TemperatureChannel = 0xA0;
 	/// @endcond
 };
 
@@ -245,12 +248,13 @@ public:
 
 	/// Selects the internal temperature sensor and rejection mode for the
 	/// next conversion, and starts it. Always uses 1x speed, as required
-	/// by the datasheet.
+	/// by the datasheet. This also selects the CH0-CH1 input, which stays
+	/// connected to MUXOUTP/MUXOUTN during the measurement.
 	bool inline
 	startTemperatureMeasurement(RejectionMode rejection = RejectionMode::Simultaneous50Hz60Hz)
 	{
 		tmr.wait();
-		const uint8_t command[2] { KeepChannel, configByte(rejection, SpeedMode::Speed1x, /*measureTemperature=*/true) };
+		const uint8_t command[2] { TemperatureChannel, configByte(rejection, SpeedMode::Speed1x, /*measureTemperature=*/true) };
 		const bool success = this->write(command, 2);
 		if (success) rearm(rejection, SpeedMode::Speed1x);
 		return success;
