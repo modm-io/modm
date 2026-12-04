@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+#
+# Copyright (c) 2026, Niklas Hauser
+#
+# This file is part of the modm project.
+#
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+# -----------------------------------------------------------------------------
+
+def init(module):
+    module.name = ":platform:crc"
+    module.description = FileReader("module.md")
+
+def prepare(module, options):
+    if not options[":target"].has_driver("crc:stm32"):
+        return False
+    module.depends(":ext:cmsis:device", ":platform:rcc", ":math:utils")
+    return True
+
+def build(env):
+    driver = env[":target"].get_driver("crc")
+    env.substitutions = {
+        # Programmable polynomial and size (CRC_POL, CR.POLYSIZE)
+        "polynomial": "polynomial" in driver.get("feature", []),
+        # Bit reversal of input and output (CR.REV_IN, CR.REV_OUT) and CRC_INIT
+        "reverse": "reverse" in driver.get("feature", []),
+    }
+    env.outbasepath = "modm/src/modm/platform/crc"
+    env.template("crc.hpp.in")

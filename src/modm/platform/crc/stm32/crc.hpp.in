@@ -1,0 +1,154 @@
+/*
+ * Copyright (c) 2026, Niklas Hauser
+ *
+ * This file is part of the modm project.
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+// ----------------------------------------------------------------------------
+
+#pragma once
+
+#include <stdint.h>
+#include <stddef.h>
+#include "../device.hpp"
+#include <modm/platform/clock/rcc.hpp>
+#include <modm/math/utils/crc.hpp>
+
+namespace modm::platform
+{
+
+/// @ingroup modm_platform_crc
+class Crc
+{
+public:
+	static inline void
+	enable()
+	{
+		Rcc::enable<Peripheral::Crc>();
+	}
+
+	static inline void
+	disable()
+	{
+		Rcc::disable<Peripheral::Crc>();
+	}
+
+	/// Computes a CRC on the unit, same as `modm::math::crc<P>()`.
+%% if polynomial
+	/// Any odd polynomial of 7, 8, 16 or 32 bits is supported.
+%% else
+	/// This unit only supports the 32-bit polynomial 0x04C11DB7.
+%% endif
+	/// The unit holds the state of one calculation, so this function must not
+	/// be called concurrently, e.g. from an interrupt. It does not yield.
+	template< modm::math::CrcParameters P = modm::math::Crc32 >
+	static uint32_t
+	crc(const uint8_t *data, size_t length)
+	{
+		constexpr uint32_t Mask{P.width == 32 ? 0xFFFF'FFFF : (1ul << P.width) - 1};
+%% if polynomial
+		static_assert(P.width == 7 or P.width == 8 or P.width == 16 or P.width == 32,
+					  "The unit supports polynomials of 7, 8, 16 or 32 bits!");
+		static_assert(P.polynomial & 1, "The unit does not support even polynomials!");
+%% else
+		static_assert(P.polynomial == 0x04C1'1DB7 and P.width == 32,
+					  "The unit only supports the 32-bit polynomial 0x04C11DB7!");
+%% endif
+%% if reverse
+	%% if polynomial
+		constexpr uint32_t Size{P.width == 32 ? 0 : P.width == 16 ? CRC_CR_POLYSIZE_0 :
+							   P.width == 8 ? CRC_CR_POLYSIZE_1 : CRC_CR_POLYSIZE};
+		CRC->POL = P.polynomial & Mask;
+	%% else
+		constexpr uint32_t Size{0};
+	%% endif
+		CRC->INIT = P.init & Mask;
+		// The unit shifts MSB first: words are byte-swapped, or for reflected
+		// CRCs bit-reversed by word, single bytes are bit-reversed by byte.
+		// REV_OUT = 01 is the bit-reversed output. Units with a 2-bit REV_OUT
+		// (U3) define CRC_CR_REV_OUT as both bits, which means "not reversed",
+		// the others (H5) have no CRC_CR_REV_OUT_0.
+#ifdef CRC_CR_REV_OUT_0
+		constexpr uint32_t Output{P.reflect ? CRC_CR_REV_OUT_0 : 0};
+#else
+		constexpr uint32_t Output{P.reflect ? CRC_CR_REV_OUT : 0};
+#endif
+		constexpr uint32_t Words{Size | Output | (P.reflect ? CRC_CR_REV_IN_0 | CRC_CR_REV_IN_1 : 0)};
+		constexpr uint32_t Bytes{Size | Output | (P.reflect ? CRC_CR_REV_IN_0 : 0)};
+		CRC->CR = Bytes | CRC_CR_RESET;
+		while (length and (uintptr_t(data) & 0b11))
+		{
+			*reinterpret_cast<volatile uint8_t *>(&CRC->DR) = *data++;
+			--length;
+		}
+		CRC->CR = Words;
+		const auto *words = reinterpret_cast<const uint32_t *>(data);
+		for (size_t ii = 0; ii < length / 4; ++ii)
+			CRC->DR = P.reflect ? words[ii] : __REV(words[ii]);
+		data += length & ~size_t(0b11);
+		CRC->CR = Bytes;
+		for (size_t ii = 0; ii < (length & 0b11); ++ii)
+			*reinterpret_cast<volatile uint8_t *>(&CRC->DR) = data[ii];
+		return (CRC->DR ^ P.xorout) & Mask;
+%% else
+		// The unit has no bit reversal, always starts at 0xFFFFFFFF and only
+		// takes words: they are byte-swapped, or bit-reversed for reflected
+		// CRCs, and the bytes before the first and after the last aligned word
+		// are computed in software. To continue from the initial value and
+		// these first bytes, the first word written is chosen to turn
+		// 0xFFFFFFFF into this register value.
+		uint32_t crc{P.init};
+		while (length and (uintptr_t(data) & 0b11))
+		{
+			crc = update<P.reflect>(crc, *data++);
+			--length;
+		}
+		CRC->CR = CRC_CR_RESET;
+		if (crc != 0xFFFF'FFFF) CRC->DR = ~undoWord(crc);
+		const auto *words = reinterpret_cast<const uint32_t *>(data);
+		for (size_t ii = 0; ii < length / 4; ++ii)
+			CRC->DR = P.reflect ? __RBIT(words[ii]) : __REV(words[ii]);
+		crc = CRC->DR;
+		data += length & ~size_t(0b11);
+		for (size_t ii = 0; ii < (length & 0b11); ++ii)
+			crc = update<P.reflect>(crc, data[ii]);
+		return (P.reflect ? __RBIT(crc) : crc) ^ P.xorout;
+%% endif
+	}
+
+	/// The CRC-32 of zlib, same as `modm::math::crc32()`.
+	static uint32_t
+	crc32(const uint8_t *data, size_t length)
+	{
+		return crc(data, length);
+	}
+%% if not reverse
+
+private:
+	/// One byte shifted through the register MSB first, like the unit does.
+	template< bool Reflect >
+	static uint32_t
+	update(uint32_t crc, uint8_t byte)
+	{
+		crc ^= Reflect ? __RBIT(byte) : uint32_t(byte) << 24;
+		for (uint_fast8_t ii = 0; ii < 8; ++ii)
+			crc = (crc & 0x8000'0000) ? (crc << 1) ^ 0x04C1'1DB7 : crc << 1;
+		return crc;
+	}
+
+	/// Inverse of writing one word: the state before 32 shifts of the CRC
+	/// register (MSB first), which ends in `crc` with a zero input word.
+	static constexpr uint32_t
+	undoWord(uint32_t crc)
+	{
+		for (uint_fast8_t ii = 0; ii < 32; ++ii)
+			crc = (crc & 1) ? ((crc ^ 0x04C1'1DB7) >> 1) | 0x8000'0000 : crc >> 1;
+		return crc;
+	}
+%% endif
+};
+
+}	// namespace modm::platform
