@@ -218,6 +218,20 @@ TimeoutTest::testTimeOverflow()
 	timeoutShort.restart(500ms);
 	TEST_ASSERT_EQUALS(timeoutShort.remaining(), 500ms);
 	TEST_ASSERT_FALSE(timeoutShort.execute());
+
+	// remaining() must handle the clock wrap between restart and now
+	test_clock::setTime(65000);
+	timeoutShort.restart(1000ms);
+	test_clock::setTime(65736);
+	TEST_ASSERT_EQUALS(timeoutShort.remaining(), 264ms);
+	test_clock::setTime(66100);
+	TEST_ASSERT_EQUALS(timeoutShort.remaining(), -100ms);
+
+	modm::Timeout timeout;
+	test_clock::setTime(0xffff'ffff - 99);
+	timeout.restart(1000ms);
+	test_clock::setTime(400);
+	TEST_ASSERT_EQUALS(timeout.remaining(), 500ms);
 }
 
 void

@@ -185,6 +185,27 @@ PrescalerCounterTest::testLinear()
 		TEST_ASSERT_EQUALS(result.frequency, 4);
 		TEST_ASSERT_EQUALS(result.error, 0);
 	}
+	// prescaler * counter does not fit into 32-bit
+	{
+		const auto result = modm::PrescalerCounter::from_linear(
+				64_MHz, 1_Hz, 1ul << 16, 1, 1ul << 16);
+		TEST_ASSERT_EQUALS(result.prescaler * result.counter, 64'000'000ul);
+		TEST_ASSERT_EQUALS(result.frequency, 1u);
+		TEST_ASSERT_EQUALS(result.error, 0);
+	}
+	{
+		const auto result = modm::PrescalerCounter::from_linear(
+				170_MHz, 1_kHz, 1ul << 31, 1, 4);
+		TEST_ASSERT_EQUALS(result.prescaler, 1ul);
+		TEST_ASSERT_EQUALS(result.counter, 170'000ul);
+		TEST_ASSERT_EQUALS(result.frequency, 1000u);
+	}
+	{
+		const auto result = Prescaler::from_linear(
+				64_MHz, 0.5, 1ul << 16, 1, 1ul << 16);
+		TEST_ASSERT_EQUALS(uint64_t(result.prescaler) * result.counter, uint64_t(128'000'000));
+		TEST_ASSERT_EQUALS_FLOAT(result.frequency, 0.5);
+	}
 }
 
 void

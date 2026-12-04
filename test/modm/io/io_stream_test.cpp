@@ -623,3 +623,25 @@ IoStreamTest::testPointer()
 	TEST_ASSERT_EQUALS_ARRAY(string, device.buffer, bytesWritten);
 	TEST_ASSERT_EQUALS(device.bytesWritten, bytesWritten);
 }
+
+void
+IoStreamTest::testTm()
+{
+	std::tm tm{};
+	tm.tm_year = 2026 - 1900;
+	tm.tm_mon = 0; // January
+	tm.tm_mday = 15;
+	tm.tm_hour = 1;
+	tm.tm_min = 2;
+	tm.tm_sec = 3;
+	(*stream) << tm;
+	TEST_ASSERT_EQUALS_ARRAY("2026-01-15 01:02:03", device.buffer, 19);
+}
+
+void
+IoStreamTest::testDuration()
+{
+	(*stream) << std::chrono::duration<int16_t, std::deca>(3);
+	TEST_ASSERT_EQUALS_ARRAY("3das", device.buffer, 4);
+	TEST_ASSERT_EQUALS(device.bytesWritten, 4U);
+}

@@ -169,6 +169,12 @@ public:
 	void
 	testPointer();
 
+	void
+	testTm();
+
+	void
+	testDuration();
+
 private:
 	modm::IOStream *stream;
 };

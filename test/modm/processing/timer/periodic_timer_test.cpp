@@ -115,7 +115,7 @@ PeriodicTimerTest::testTimer()
 	TEST_ASSERT_TRUE(timer.state() == modm::TimerState::Armed);
 
 
-	// we are going to miss the 30, 40, 50, 60, 70, 80, 90 periods
+	// we are going to miss the 30, 40, 50, 60, 70, 80, 90, 100 periods
 	// however, execute() should still only return exactly once
 	test_clock::setTime(100);
 	TEST_ASSERT_TRUE(timerShort.state() == modm::TimerState::Expired);
@@ -124,10 +124,10 @@ PeriodicTimerTest::testTimer()
 	TEST_ASSERT_EQUALS(timerShort.remaining(), -70ms);
 	TEST_ASSERT_EQUALS(timer.remaining(), -70ms);
 
-	TEST_ASSERT_EQUALS(timerShort.execute(), 7u);
+	TEST_ASSERT_EQUALS(timerShort.execute(), 8u);
 	TEST_ASSERT_EQUALS(timerShort.execute(), 0u);
 
-	TEST_ASSERT_EQUALS(timer.execute(), 7u);
+	TEST_ASSERT_EQUALS(timer.execute(), 8u);
 	TEST_ASSERT_EQUALS(timer.execute(), 0u);
 
 	TEST_ASSERT_EQUALS(timerShort.remaining(), 10ms);
@@ -203,8 +203,8 @@ PeriodicTimerTest::testTimer()
 	TEST_ASSERT_EQUALS(timer.remaining(), 7ms);
 
 	test_clock::setTime(20660);
-	TEST_ASSERT_EQUALS(timerShort.execute(), 49u);
-	TEST_ASSERT_EQUALS(timer.execute(), 49u);
+	TEST_ASSERT_EQUALS(timerShort.execute(), 50u);
+	TEST_ASSERT_EQUALS(timer.execute(), 50u);
 	TEST_ASSERT_EQUALS(timerShort.remaining(), 10ms);
 	TEST_ASSERT_EQUALS(timer.remaining(), 10ms);
 }

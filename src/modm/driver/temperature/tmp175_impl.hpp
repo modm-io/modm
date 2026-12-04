@@ -31,7 +31,7 @@ modm::Tmp175<I2cMaster>::update()
 		startConversion();
 		modm::this_fiber::sleep_for(std::chrono::milliseconds(conversionTime.count()));
 
-		readTemperature();
+		this->readTemperature();
 		return true;
 	}
 	return false;
@@ -53,7 +53,7 @@ modm::Tmp175<I2cMaster>::setUpdateRate(uint8_t rate)
 	if (rate == 0) rate = 1;
 	if (rate > 33) rate = 33;
 
-	timer.restart(1000/rate - 29);
+	timer.restart(std::chrono::milliseconds(1000/rate));
 }
 
 template < typename I2cMaster >
@@ -62,7 +62,8 @@ modm::Tmp175<I2cMaster>::setResolution(Resolution resolution)
 {
 	Resolution_t::set(reinterpret_cast<Config1_t&>(this->config_msb), resolution);
 
-	conversionTime = modm::ShortDuration((uint8_t(resolution) + 1) * 29);
+	// maximum conversion time: 37.5ms for 9 bits, doubling with every bit
+	conversionTime = modm::ShortDuration(38 << uint8_t(resolution));
 
 	return writeConfiguration();
 }
@@ -98,10 +99,8 @@ bool
 modm::Tmp175<I2cMaster>::setLimitRegister(Register reg, float temperature)
 {
 	{
-		uint8_t res = uint8_t(Resolution_t::get(reinterpret_cast<Config1_t&>(this->config_msb)));
-
-		int16_t temp = temperature * (2 << res);
-		temp <<= 4 + res;
+		// same format as the temperature register for all resolutions
+		const int16_t temp = temperature * 256.f;
 
 		this->buffer[0] = uint8_t(reg);
 		this->buffer[1] = (temp >> 8);

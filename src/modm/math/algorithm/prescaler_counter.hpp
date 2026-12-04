@@ -36,10 +36,10 @@ public:
 		constexpr Result(T input_frequency, T desired_frequency,
 						 uint32_t index, uint32_t prescaler, uint32_t counter) :
 			index{index}, prescaler{prescaler}, counter{counter},
-			frequency{input_frequency / (prescaler * counter)},
+			frequency{T(input_frequency / (uint64_t(prescaler) * counter))},
 			input_frequency{input_frequency},
 			desired_frequency{desired_frequency},
-			error{1.f - float(input_frequency) / float(prescaler * counter * desired_frequency)}
+			error{1.f - float(input_frequency) / (float(prescaler) * counter * float(desired_frequency))}
 		{}
 		/// Zero-indexed prescaler result
 		uint32_t index;
@@ -72,7 +72,7 @@ public:
 					*min, 1};
 		}
 		// clamp to highest frequency
-		if (desired > (*max * max_counter)) {
+		if (desired > (double(*max) * max_counter)) {
 			return {input_frequency, desired_frequency,
 					uint32_t(std::distance(std::ranges::begin(prescalers), max)),
 					*max, max_counter};
@@ -83,7 +83,7 @@ public:
 		auto fn_compare = [&](uint32_t idx, uint32_t pre, uint32_t cnt)
 		{
 			// libc++ std::abs is not constexpr
-			if (const double err = __builtin_fabs(desired - pre * cnt); err < out_error) {
+			if (const double err = __builtin_fabs(desired - double(pre) * cnt); err < out_error) {
 				out_error = err;
 				out_prescaler = pre;
 				out_counter = cnt;
@@ -92,7 +92,7 @@ public:
 		};
 		for (const auto&& [idx, prescaler] : enumerate(prescalers))
 		{
-			if (max_counter * prescaler < desired) continue;
+			if (double(max_counter) * prescaler < desired) continue;
 			const auto cnt = std::max<uint32_t>(1, desired / prescaler);
 			fn_compare(idx, prescaler, cnt);
 			if (cnt > max_counter - 1) continue;

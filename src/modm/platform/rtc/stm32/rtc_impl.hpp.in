@@ -100,7 +100,7 @@ Rtc::setDateTime(const modm::DateTime &dateTime)
 	// Wait until initialization phase mode is entered when INITF bit is set
 	modm::this_fiber::poll([]{ return RTC_ICSR & RTC_ICSR_INITF; });
 
-	RTC->DR = ((toBcd(int(dateTime.year()) - epoch) << RTC_DR_YU_Pos) & (RTC_DR_YT_Msk | RTC_DR_YU_Msk)) |
+	RTC->DR = ((toBcd(int(dateTime.year()) - year_offset) << RTC_DR_YU_Pos) & (RTC_DR_YT_Msk | RTC_DR_YU_Msk)) |
 			  ((toBcd(unsigned(dateTime.month())) << RTC_DR_MU_Pos) & (RTC_DR_MT_Msk | RTC_DR_MU_Msk)) |
 			  ((toBcd(unsigned(dateTime.day())) << RTC_DR_DU_Pos) & (RTC_DR_DT_Msk | RTC_DR_DU_Msk)) |
 			  ((dateTime.weekday().iso_encoding() << RTC_DR_WDU_Pos) & RTC_DR_WDU_Msk);
@@ -122,10 +122,11 @@ inline void
 %% endif
 Rtc::read()
 {
-	const uint32_t tr = RTC->TR;
+	// Reading SSR first locks TR and DR, reading TR first locks only DR
 %% if with_ssr
 	const uint16_t ssr = RTC->SSR;
 %% endif
+	const uint32_t tr = RTC->TR;
 	const uint32_t dr = RTC->DR;
 
 	data.year  = modm::fromBcd((dr & (RTC_DR_YT_Msk | RTC_DR_YU_Msk)) >> RTC_DR_YU_Pos);
@@ -151,7 +152,7 @@ Rtc::dateTime()
 %% else
 	read();
 %% endif
-	return DateTime(data.year + epoch, data.month, data.day,
+	return DateTime(data.year + year_offset, data.month, data.day,
 					data.hour, data.minute, data.second,
 %% if with_ssr
 					milliseconds, data.weekday);
@@ -168,20 +169,23 @@ Rtc::update_cache()
 	static constexpr uint16_t m2d[] = {0, /* 1-index shortcut */
 			0, 31, 59 /* or 60 if leap year */, 90, 120, 151, 181, 212, 243, 273, 304, 334};
 
-	if (cache_date != data.date32)
+	const bool date_changed = cache_date != data.date32;
+	if (date_changed)
 	{
 		uint16_t day_of_year = m2d[data.month] + data.day - 1u;
-		// Every forth year from 1972 until 2068 is a leap year
-		if ((data.year & 0b11) == 0b10 and data.month > 2u) day_of_year++;
+		// Every forth year from 2000 until 2096 is a leap year
+		if ((data.year & 0b11) == 0 and data.month > 2u) day_of_year++;
+		const uint8_t years_since_epoch = data.year + (year_offset - epoch);
 		// We must not count the leap day of the current leap year, since that's already part of day_of_year!
-		const uint8_t leap_days_since_epoch = (data.year + 2u - 1u) / 4u;
+		const uint8_t leap_days_since_epoch = (years_since_epoch + 2u - 1u) / 4u;
 
-		// won't overflow since year≤100 -> less than 3.2e9 ≤ max(uint32_t)
-		cache_date_seconds = data.year * seconds_per_year +
+		// won't overflow since year<130 -> less than 4.11e9 ≤ max(uint32_t)
+		cache_date_seconds = years_since_epoch * seconds_per_year +
 				(leap_days_since_epoch + day_of_year) * seconds_per_day;
 		cache_date = data.date32;
 	}
-	if (cache_time != data.time32)
+	// The time includes the date seconds, so it must be updated with the date
+	if (date_changed or cache_time != data.time32)
 	{
 		cache_time_seconds = cache_date_seconds +
 				(data.hour * 60ul + data.minute) * 60ul + data.second;

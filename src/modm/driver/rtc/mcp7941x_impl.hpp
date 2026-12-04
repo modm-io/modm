@@ -46,7 +46,7 @@ modm::Mcp7941x<I2cMaster>::setDateTime(DateTime dt)
 	scratch[1] = 0x00; // stop oscillator
 	scratch[2] = encodeBcd(dt.minutes);
 	scratch[3] = encodeBcd(dt.hours);
-	scratch[4] = 0b0000'1000 /* Set VBATEN bit */;
+	scratch[4] = 0b0000'1000 /* Set VBATEN bit */ | 1 /* weekday must be 1-7 */;
 	scratch[5] = encodeBcd(dt.days);
 	scratch[6] = encodeBcd(dt.months);
 	scratch[7] = encodeBcd(dt.years);
@@ -63,7 +63,7 @@ bool
 modm::Mcp7941x<I2cMaster>::oscillatorRunning()
 {
 	if (I2cDevice<I2cMaster>::writeRead(&addr_weekday, 1, scratch, 1)) {
-		return (scratch[0] | 0b0010'0000 /* OSCRUN bit */) > 0;
+		return scratch[0] & 0b0010'0000 /* OSCRUN bit */;
 	}
 	return false;
 }
