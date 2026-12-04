@@ -26,4 +26,10 @@ public:
 
 	void
 	testCrc32CheckValue();
+
+	void
+	testCatalogueCheckValues();
+
+	void
+	testTables();
 };

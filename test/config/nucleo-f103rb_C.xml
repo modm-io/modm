@@ -8,6 +8,6 @@
   <modules>
     <module>modm:platform:heap</module>
     <!-- Not everything fits -->
-    <module>modm-test:test:processing</module>
+    <module>modm-test:test:math</module>
   </modules>
 </library>

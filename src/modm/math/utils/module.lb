@@ -25,5 +25,7 @@ def build(env):
     if "avr" not in env[":target"].identifier["platform"]:
         ignore.append("*avr*")
 
-    env.copy('.', ignore=env.ignore_paths(*ignore))
+    env.copy('.', ignore=env.ignore_paths(*ignore, "*.in"))
+    env.substitutions = {"is_avr": env[":target"].identifier["platform"] == "avr"}
+    env.template("crc.hpp.in")
     env.copy("../utils.hpp")

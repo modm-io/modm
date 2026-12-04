@@ -1,0 +1,318 @@
+/*
+ * Copyright (c) 2019-2020, Niklas Hauser
+ *
+ * This file is part of the modm project.
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+// ----------------------------------------------------------------------------
+
+#pragma once
+
+#include <stdint.h>
+#include <stddef.h>
+#include <array>
+#include <type_traits>
+%% if is_avr
+#include <util/crc16.h>
+#include <avr/pgmspace.h>
+%% endif
+
+namespace modm::math
+{
+/// @ingroup modm_math_utils
+/// @{
+
+constexpr uint8_t
+crc8_ccitt_update(uint8_t crc, uint8_t data)
+{
+%% if is_avr
+    return _crc8_ccitt_update(crc, data);
+%% else
+    data ^= crc;
+    for (uint8_t ii = 0; ii < 8; ii++)
+    {
+        const bool msb = (data & 0x80) != 0;
+        data <<= 1;
+        if (msb) data ^= 0x07;
+    }
+    return data;
+%% endif
+}
+
+/// CRC-8/MAXIM, aka the Dallas/Maxim 1-Wire CRC: polynomial 0x31 reflected to
+/// 0x8C, initial value 0, no final xor. Used by the 1-Wire ROM code and by the
+/// AT21CS serial number.
+constexpr uint8_t
+crc8_maxim_update(uint8_t crc, uint8_t data)
+{
+%% if is_avr
+    return _crc_ibutton_update(crc, data);
+%% else
+    crc ^= data;
+    for (uint_fast8_t ii = 0; ii < 8; ii++)
+        crc = (crc >> 1) ^ (-int8_t(crc & 1) & 0x8C);
+    return crc;
+%% endif
+}
+
+constexpr uint16_t
+crc16_ccitt_update(uint16_t crc, uint8_t data)
+{
+%% if is_avr
+    return _crc_ccitt_update(crc, data);
+%% else
+    data ^= uint8_t(crc); data ^= data << 4;
+    return (((uint16_t(data) << 8) | uint8_t(crc >> 8)) ^
+            uint8_t(data >> 4) ^ (uint16_t(data) << 3));
+%% endif
+}
+
+/// @see https://github.com/stbrumme/crc32
+constexpr uint32_t
+crc32_update(uint32_t crc, uint8_t data)
+{
+    static constexpr uint32_t polynomial{0xEDB88320};
+    crc ^= data;
+    for (uint_fast8_t ii = 0; ii < 8; ii++)
+        crc = (crc >> 1) ^ (-int32_t(crc & 1) & polynomial);
+    return crc;
+}
+
+static constexpr uint8_t crc8_ccitt_init{0xFFu};
+static constexpr uint8_t crc8_maxim_init{0x00u};
+static constexpr uint16_t crc16_ccitt_init{0xFFFFu};
+static constexpr uint32_t crc32_init{0xFFFFFFFFul};
+
+constexpr uint8_t
+crc8_ccitt(const uint8_t *data, size_t length)
+{
+    uint8_t crc{crc8_ccitt_init};
+    while (length--) crc = crc8_ccitt_update(crc, *data++);
+    return crc;
+}
+
+constexpr uint8_t
+crc8_maxim(const uint8_t *data, size_t length)
+{
+    uint8_t crc{crc8_maxim_init};
+    while (length--) crc = crc8_maxim_update(crc, *data++);
+    return crc;
+}
+
+constexpr uint16_t
+crc16_ccitt(const uint8_t *data, size_t length)
+{
+    uint16_t crc{crc16_ccitt_init};
+    while (length--) crc = crc16_ccitt_update(crc, *data++);
+    return crc;
+}
+
+/// Slow, but table-less computation of CRC32.
+constexpr uint32_t
+crc32(const uint8_t *data, size_t length)
+{
+    uint32_t crc{crc32_init};
+    while (length--) crc = crc32_update(crc, *data++);
+    return ~crc;
+}
+
+/// Parameters of a CRC in the Rocksoft model of the CRC catalogue, the defaults
+/// are the CRC-32 of zlib.
+/// @see https://reveng.sourceforge.io/crc-catalogue/
+struct CrcParameters
+{
+    /// Not reflected, without the top bit, e.g. 0x1021 for CRC-16/CCITT.
+    uint32_t polynomial{0x04C1'1DB7};
+    /// 1 to 32 bits.
+    uint8_t width{32};
+    /// Initial register value, not reflected.
+    uint32_t init{0xFFFF'FFFF};
+    /// Bytes are fed LSB first and the result is reflected (refin = refout).
+    bool reflect{true};
+    /// XORed onto the result.
+    uint32_t xorout{0xFFFF'FFFF};
+
+    constexpr bool operator==(const CrcParameters &) const = default;
+};
+
+/// CRC-32/ISO-HDLC of zlib, PNG and Ethernet, same as crc32().
+inline constexpr CrcParameters Crc32{};
+/// CRC-32/BZIP2
+inline constexpr CrcParameters Crc32Bzip2{.reflect = false};
+/// CRC-32/MPEG-2, the default of the STM32 CRC unit.
+inline constexpr CrcParameters Crc32Mpeg2{.reflect = false, .xorout = 0};
+/// CRC-32/ISCSI (Castagnoli) of iSCSI, SCTP, ext4 and Btrfs.
+inline constexpr CrcParameters Crc32c{.polynomial = 0x1EDC'6F41};
+/// CRC-16/MODBUS
+inline constexpr CrcParameters Crc16Modbus{.polynomial = 0x8005, .width = 16, .init = 0xFFFF, .xorout = 0};
+/// CRC-16/ARC
+inline constexpr CrcParameters Crc16Arc{.polynomial = 0x8005, .width = 16, .init = 0, .xorout = 0};
+/// CRC-16/IBM-3740, also called CRC-16/CCITT-FALSE.
+inline constexpr CrcParameters Crc16Ibm3740{.polynomial = 0x1021, .width = 16, .init = 0xFFFF, .reflect = false, .xorout = 0};
+/// CRC-16/XMODEM
+inline constexpr CrcParameters Crc16Xmodem{.polynomial = 0x1021, .width = 16, .init = 0, .reflect = false, .xorout = 0};
+/// CRC-16/KERMIT
+inline constexpr CrcParameters Crc16Kermit{.polynomial = 0x1021, .width = 16, .init = 0, .xorout = 0};
+/// CRC-16/MCRF4XX, same as crc16_ccitt().
+inline constexpr CrcParameters Crc16Mcrf4xx{.polynomial = 0x1021, .width = 16, .init = 0xFFFF, .xorout = 0};
+/// CRC-8 with polynomial 0x07 and initial value 0xFF, same as crc8_ccitt().
+inline constexpr CrcParameters Crc8Ccitt{.polynomial = 0x07, .width = 8, .init = 0xFF, .reflect = false, .xorout = 0};
+/// CRC-8/SMBUS
+inline constexpr CrcParameters Crc8Smbus{.polynomial = 0x07, .width = 8, .init = 0, .reflect = false, .xorout = 0};
+/// CRC-8/MAXIM-DOW of 1-Wire, same as crc8_maxim().
+inline constexpr CrcParameters Crc8Maxim{.polynomial = 0x31, .width = 8, .init = 0, .xorout = 0};
+/// CRC-7/MMC of SD cards.
+inline constexpr CrcParameters Crc7Mmc{.polynomial = 0x09, .width = 7, .init = 0, .reflect = false, .xorout = 0};
+
+/// Lookup table used by `crc<P, T>()`.
+enum class
+CrcTable : uint8_t
+{
+    None,   ///< Bitwise, no table.
+    Nibble, ///< 16 entries, two lookups per byte.
+    Byte,   ///< 256 entries, one lookup per byte.
+};
+
+/// @cond
+namespace detail
+{
+
+template< CrcParameters P >
+struct CrcAlgorithm
+{
+    static_assert(1 <= P.width and P.width <= 32);
+    static constexpr uint32_t
+    reflect(uint32_t value)
+    {
+        uint32_t result{};
+        for (uint_fast8_t ii = 0; ii < P.width; ++ii, value >>= 1)
+            result = (result << 1) | (value & 1);
+        return result;
+    }
+    static constexpr uint32_t mask_crc{0xFFFF'FFFFul >> (32 - P.width)};
+    // Reflected CRCs shift right and take the input in the low bits, which
+    // also works for widths below 8. The others shift left and take the
+    // input in the top bits, so widths below 8 are shifted up to 8 bits.
+    static constexpr uint8_t width{P.reflect or P.width >= 8 ? P.width : 8};
+    static constexpr uint8_t shift{uint8_t(width - P.width)};
+    static constexpr uint32_t top{1ul << (width - 1)};
+    static constexpr uint32_t mask{0xFFFF'FFFFul >> (32 - width)};
+    static constexpr uint32_t polynomial{P.reflect ? reflect(P.polynomial & mask_crc) :
+                                         (P.polynomial & mask_crc) << shift};
+    static constexpr uint32_t init{P.reflect ? reflect(P.init & mask_crc) :
+                                   (P.init & mask_crc) << shift};
+    using Entry = std::conditional_t<(width <= 8), uint8_t,
+                  std::conditional_t<(width <= 16), uint16_t, uint32_t>>;
+
+    /// Shifts the register by `bits` without input.
+    static constexpr uint32_t
+    shift_bits(uint32_t crc, uint_fast8_t bits)
+    {
+        if constexpr (P.reflect) {
+            while (bits--) crc = (crc >> 1) ^ (-(crc & 1) & polynomial);
+        } else {
+            while (bits--) crc = (crc << 1) ^ ((crc & top) ? polynomial : 0);
+        }
+        return crc & mask;
+    }
+
+    template< uint8_t Bits >
+    static constexpr std::array<Entry, (1u << Bits)>
+    table()
+    {
+        std::array<Entry, (1u << Bits)> table{};
+        for (uint32_t ii = 0; ii < table.size(); ++ii)
+            table[ii] = shift_bits(P.reflect ? ii : ii << (width - Bits), Bits);
+        return table;
+    }
+
+    static constexpr uint32_t
+    finish(uint32_t crc)
+    {
+        return ((crc >> shift) ^ P.xorout) & mask_crc;
+    }
+};
+
+template< CrcParameters P, uint8_t Bits >
+inline constexpr auto crc_table
+%% if is_avr
+    PROGMEM
+%% endif
+    = CrcAlgorithm<P>::template table<Bits>();
+
+template< CrcParameters P, uint8_t Bits >
+constexpr uint32_t
+crc_lookup(uint8_t index)
+{
+    if consteval { return crc_table<P, Bits>[index]; }
+    else
+    {
+%% if is_avr
+        const auto *entry = &crc_table<P, Bits>[index];
+        if constexpr (sizeof(*entry) == 1) return pgm_read_byte(entry);
+        else if constexpr (sizeof(*entry) == 2) return pgm_read_word(entry);
+        else return pgm_read_dword(entry);
+%% else
+        return crc_table<P, Bits>[index];
+%% endif
+    }
+}
+
+}	// namespace detail
+/// @endcond
+
+/// Computes any CRC in software. Without a table, the presets with a dedicated
+/// function above use it, all others are computed bitwise. The tables are
+/// computed at compile time and placed in flash, `CrcTable::Byte` takes
+/// 256 entries of 1, 2 or 4 bytes (by width), `CrcTable::Nibble` 16 entries.
+template< CrcParameters P = Crc32, CrcTable T = CrcTable::None >
+constexpr uint32_t
+crc(const uint8_t *data, size_t length)
+{
+    using A = detail::CrcAlgorithm<P>;
+    if constexpr (T == CrcTable::None and P == Crc32) return crc32(data, length);
+    else if constexpr (T == CrcTable::None and P == Crc16Mcrf4xx) return crc16_ccitt(data, length);
+    else if constexpr (T == CrcTable::None and P == Crc8Ccitt) return crc8_ccitt(data, length);
+    else if constexpr (T == CrcTable::None and P == Crc8Maxim) return crc8_maxim(data, length);
+    else
+    {
+        uint32_t crc{A::init};
+        while (length--)
+        {
+            const uint8_t byte = *data++;
+            if constexpr (P.reflect)
+            {
+                if constexpr (T == CrcTable::Byte)
+                    crc = (crc >> 8) ^ detail::crc_lookup<P, 8>((crc ^ byte) & 0xFF);
+                else if constexpr (T == CrcTable::Nibble)
+                {
+                    crc = (crc >> 4) ^ detail::crc_lookup<P, 4>((crc ^ byte) & 0xF);
+                    crc = (crc >> 4) ^ detail::crc_lookup<P, 4>((crc ^ (byte >> 4)) & 0xF);
+                }
+                else crc = A::shift_bits(crc ^ byte, 8);
+            }
+            else
+            {
+                if constexpr (T == CrcTable::Byte)
+                    crc = ((crc << 8) & A::mask) ^
+                          detail::crc_lookup<P, 8>(((crc >> (A::width - 8)) ^ byte) & 0xFF);
+                else if constexpr (T == CrcTable::Nibble)
+                {
+                    crc = ((crc << 4) & A::mask) ^
+                          detail::crc_lookup<P, 4>(((crc >> (A::width - 4)) ^ (byte >> 4)) & 0xF);
+                    crc = ((crc << 4) & A::mask) ^
+                          detail::crc_lookup<P, 4>(((crc >> (A::width - 4)) ^ byte) & 0xF);
+                }
+                else crc = A::shift_bits(crc ^ (uint32_t(byte) << (A::width - 8)), 8);
+            }
+        }
+        return A::finish(crc);
+    }
+}
+
+/// @}
+} // namespace modm::math
+
