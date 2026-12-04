@@ -73,3 +73,6 @@
 [submodule "ext/lwip/lwip"]
 	path = ext/lwip/lwip
 	url = https://github.com/modm-ext/lwip-partial.git
+[submodule "ext/opencyphal/cyphal"]
+	path = ext/opencyphal/cyphal
+	url = https://github.com/modm-ext/cyphal-partial.git

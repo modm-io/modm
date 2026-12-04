@@ -75,6 +75,7 @@ git clone --recurse-submodules --jobs 8 https://github.com/modm-io/modm.git
 	- [ETL][]: Embedded Template Library.
 	- [FatFS][] and [Petit FatFS][]: FAT/exFAT filesystems.
 	- [FreeRTOS][] and [FreeRTOS+TCP][] operating system.
+	- [libcanard][]: Cyphal/CAN and DroneCAN protocol stack.
 	- [LVGL][]: Embedded Graphics Library.
 	- [lwIP][]: Lightweight TCP/IP stack.
 	- [Nanopb][]: Embedded Protocol Buffers.
@@ -1291,6 +1292,7 @@ and [many more contributors][contributors].
 [CrashCatcher]:    https://github.com/adamgreen/CrashCatcher
 [printf]:          https://github.com/eyalroz/printf
 [Nanopb]:          https://github.com/nanopb/nanopb
+[libcanard]:       https://github.com/OpenCyphal/libcanard
 [LVGL]:            https://lvgl.io
 [lwIP]:            https://savannah.nongnu.org/projects/lwip/
 [RTT]:             https://kb.segger.com/RTT
