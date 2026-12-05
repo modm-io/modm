@@ -105,6 +105,10 @@ jobs:
           for target in f446re f446ze f767zi g474re; do
             (cd test && make compile-nucleo-$target)
           done
+      - name: Compile Drivers
+        if: always()
+        run: |
+          python3 tools/scripts/drivers_compile.py
       - name: Hosted Examples
         if: always()
         run: |
