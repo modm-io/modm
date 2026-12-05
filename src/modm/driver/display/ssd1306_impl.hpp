@@ -31,7 +31,7 @@ modm::Ssd1306<I2cMaster, Height>::initialize()
 	commandBuffer[2] = 8 << 4;	// Frequency (influences scrolling speed too)
 	commandBuffer[2] |= 0;		// Prescaler
 	commandBuffer[3] = HardwareConfigCommands::MultiplexRatio;
-	commandBuffer[4] = 63;		// Range 0-63
+	commandBuffer[4] = Height - 1;	// Range 0-63
 	commandBuffer[5] = HardwareConfigCommands::DisplayOffset;
 	commandBuffer[6] = 0;		// Range 0-63
 	transaction_success &= writeCommands(7);
@@ -87,7 +87,7 @@ modm::Ssd1306<I2cMaster, Height>::initializeMemoryMode()
 	commandBuffer[2] = 127;
 	commandBuffer[3] = AdressingCommands::PageAddress;
 	commandBuffer[4] = 0;
-	commandBuffer[5] = 7;
+	commandBuffer[5] = Height / 8 - 1;
 	transaction_success &= writeCommands(6);
 }
 

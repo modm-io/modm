@@ -67,16 +67,16 @@ public:
 		bool
 		configureDisplayWrite(const uint8_t *buffer, std::size_t size);
 
+		inline bool
+		isWritable()
+		{ return !transfer_active; }
+
 	protected:
 		virtual Writing
 		writing() override;
 
 		virtual void
 		detaching(modm::I2c::DetachCause cause) override;
-
-		inline bool
-		isWritable()
-		{ return !transfer_active; }
 
 	private:
 		uint8_t transfer_type;
@@ -113,7 +113,7 @@ public:
 	/// to avoid tearing.
 	/// @return	`true` if the frame buffer is not being copied to the display
 	bool isWritable()
-	{ return this->transaction.isWriteable(); }
+	{ return this->transaction.isWritable(); }
 
 	// MARK: - TASKS
 	/// initializes for 3V3 with charge-pump asynchronously
