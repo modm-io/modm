@@ -13,6 +13,7 @@
 // ----------------------------------------------------------------------------
 
 #include <modm/math/geometry/angle.hpp>
+#include <modm/math/geometry/angle_int.hpp>
 
 #include "angle_test.hpp"
 
@@ -61,4 +62,24 @@ AngleTest::testPerpendicularCcw()
 	TEST_ASSERT_EQUALS_FLOAT(modm::Angle::perpendicular(-0.9 * M_PI, false), -0.4 * M_PI);
 	TEST_ASSERT_EQUALS_FLOAT(modm::Angle::perpendicular( 0.7 * M_PI, false), -0.8 * M_PI);
 	TEST_ASSERT_EQUALS_FLOAT(modm::Angle::perpendicular( 0.1 * M_PI, false),  0.6 * M_PI);
+}
+
+void
+AngleTest::testIntegerAngleDelta()
+{
+	modm::IntegerAngle<12> angle{4094};
+	TEST_ASSERT_EQUALS(angle.getDelta(), 0);
+	angle.data = 4095;
+	TEST_ASSERT_EQUALS(angle.getDelta(), 1);
+	// wrap around by one count
+	angle.data = 0;
+	TEST_ASSERT_EQUALS(angle.getDelta(), 1);
+	angle.data = 4095;
+	TEST_ASSERT_EQUALS(angle.getDelta(), -1);
+
+	// each instance has its own previous value
+	modm::IntegerAngle<12> other{100};
+	TEST_ASSERT_EQUALS(other.getDelta(), 0);
+
+	TEST_ASSERT_EQUALS_FLOAT(modm::IntegerAngle<12>{2048}.toDegree(), 180.f);
 }

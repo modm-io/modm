@@ -39,7 +39,7 @@ As5047<SpiMaster, Cs>::read()
 	outBuffer[1] = 0;
 	outBuffer[0] = 0;
 	SpiMaster::transfer(outBuffer, inBuffer, 2);
-	data.data = static_cast<uint16_t>(inBuffer[1]) | (static_cast<uint16_t>(inBuffer[0]) << 8);
+	data.data = (static_cast<uint16_t>(inBuffer[1]) | (static_cast<uint16_t>(inBuffer[0]) << 8)) & 0x3FFF;
 
 	if (this->releaseMaster()) { Cs::set(); }
 }

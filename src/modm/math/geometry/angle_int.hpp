@@ -14,6 +14,8 @@
 #pragma once
 
 #include <cmath>
+#include <limits>
+#include <modm/architecture/utils.hpp>
 #include <modm/math/utils/integer_traits.hpp>
 #include <numbers>
 
@@ -29,20 +31,24 @@ struct modm_packed IntegerAngle
 	using DeltaType = std::make_signed_t<modm::least_uint<Bits + 1>>;
 
 	T data;
-	static constexpr T max = std::pow(2, Bits) - 1;
+	static constexpr T max = std::numeric_limits<T>::max() >> (std::numeric_limits<T>::digits - Bits);
+	/// no previous value yet, the first delta is zero
+	DeltaType previous{std::numeric_limits<DeltaType>::min()};
 
 	constexpr DeltaType
 	getDelta()
 	{
-		static DeltaType previous{static_cast<DeltaType>(data)};
+		if (previous == std::numeric_limits<DeltaType>::min()) previous = data;
 		DeltaType delta = DeltaType(data) - previous;
 
-		if (delta < -(max / 2))
+		// compare in DeltaType: with 16-bit int, max / 2 promotes to unsigned
+		constexpr DeltaType half = max / 2;
+		if (delta < -half)
 		{
-			delta += max;
-		} else if (delta > (max / 2))
+			delta = DeltaType(delta + max + 1);
+		} else if (delta > half)
 		{
-			delta -= max;
+			delta = DeltaType(delta - max - 1);
 		}
 
 		previous = data;
@@ -53,13 +59,13 @@ struct modm_packed IntegerAngle
 	constexpr float
 	toDegree() const
 	{
-		return float(data) * 360 / max;
+		return float(data) * 360 / (max + 1.f);
 	}
 
 	constexpr float
 	toRadian() const
 	{
-		return float(data) * 2 * std::numbers::pi_v<float> / max;
+		return float(data) * 2 * std::numbers::pi_v<float> / (max + 1.f);
 	}
 };
 }  // namespace modm
