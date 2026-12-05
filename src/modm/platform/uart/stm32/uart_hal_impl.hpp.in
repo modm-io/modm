@@ -95,9 +95,10 @@ void
 		{{ peripheral }}->BRR = result.prescaler;
 		cr1 &= ~USART_CR1_OVER8;
 	} else {
-		// When OVER8 = 1: BRR[15:4] = USARTDIV[15:4]
+		// When OVER8 = 1: USARTDIV = 2 * fck / baudrate, BRR[15:4] = USARTDIV[15:4]
 		// BRR[2:0] = USARTDIV[3:0] shifted 1 bit to the right. BRR[3] must be kept cleared.
-		{{ peripheral }}->BRR = (result.prescaler & ~0b1111) | ((result.prescaler & 0b1111) >> 1);
+		constexpr uint32_t usartdiv = 2 * result.prescaler;
+		{{ peripheral }}->BRR = (usartdiv & ~0b1111) | ((usartdiv & 0b1111) >> 1);
 		cr1 |= USART_CR1_OVER8;
 	}
 %% else

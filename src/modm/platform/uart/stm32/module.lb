@@ -56,6 +56,7 @@ class Instance(Module):
         props["id"] = self.instance
         props["driver"] = self.driver
         props["features"] = self.driver["feature"] if "feature" in self.driver else []
+        props["over8"] = "over8" in props["features"]
         props["uart_type"] = self.driver["name"].capitalize()
         props["name"] = self.driver["name"].capitalize() + str(self.instance)
         props["hal"] = self.driver["name"].capitalize() + "Hal" + str(self.instance)
@@ -114,7 +115,6 @@ def prepare(module, options):
     global props
     drivers = (device.get_all_drivers("uart") + device.get_all_drivers("usart") + device.get_all_drivers("lpuart"))
     props["extended_driver"] = ("extended" in drivers[0]["type"])
-    props["over8"] = ("feature" in drivers[0]) and ("over8" in drivers[0]["feature"])
     props["tcbgt"] = ("feature" in drivers[0]) and ("tcbgt" in drivers[0]["feature"])
     props["instances"] = []
 
