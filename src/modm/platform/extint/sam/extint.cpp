@@ -39,18 +39,18 @@ std::array<std::function<void()>, 16> ExternalInterrupt::handlers_ = {};
 //        to get rid of std::function overhead.
 MODM_ISR(EIC) {
 	uint32_t int_flag = EIC->INTFLAG.reg;
+	EIC->INTFLAG.reg = int_flag;
 	uint32_t flags = int_flag << 16;
 	auto handler = ExternalInterrupt::handlers_.end() - 1;
-	do {
+	while (flags) {
 		uint8_t leading_zeros = __builtin_clz(flags);
 		handler -= leading_zeros;
 		flags <<= leading_zeros;
-		if (flags & 1u << 31 && *handler) {
+		if (*handler) {
 			(*handler)();
-			flags &= ~(1u << 31);
 		}
-	} while (flags);
-	EIC->INTFLAG.reg |= int_flag;
+		flags &= ~(1u << 31);
+	}
 }
 
 

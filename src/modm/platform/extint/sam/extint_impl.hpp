@@ -27,9 +27,9 @@ ExtInt<instance>::initialize(std::function<void()> handler, InputTrigger trigger
 	{
 		EIC->WAKEUP.reg &= ~EIC_WAKEUP_WAKEUPEN(1u << instance);
 	}
-	constexpr int sensePos = instance * EIC_CONFIG_SENSE1_Pos;
-	EIC->CONFIG[instance & 0x8].reg &= EIC_CONFIG_SENSE0_Msk << sensePos;
-	EIC->CONFIG[instance & 0x8].reg |= uint32_t(trigger) << sensePos;
+	constexpr int sensePos = (instance & 0x7) * EIC_CONFIG_SENSE1_Pos;
+	EIC->CONFIG[instance >> 3].reg &= ~(EIC_CONFIG_SENSE0_Msk << sensePos);
+	EIC->CONFIG[instance >> 3].reg |= uint32_t(trigger) << sensePos;
 	EIC->INTENSET.vec.EXTINT |= 1u << instance;
 }
 
