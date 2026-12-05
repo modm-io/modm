@@ -108,7 +108,7 @@ void
 IOStream::writeInteger(int32_t value)
 {
 %% if options.with_printf
-	print_integer(&output_gadget, uint32_t(value < 0 ? -value : value),
+	print_integer(&output_gadget, value < 0 ? 0u - uint32_t(value) : uint32_t(value),
 	              value < 0, 10, 0, printf_width, (printf_width ? FLAGS_SPACE : 0) | FLAGS_LONG);
 %% else
 	// hard coded for -2147483648
@@ -136,7 +136,7 @@ IOStream::writeInteger(uint32_t value)
 void
 IOStream::writeInteger(int64_t value)
 {
-	print_integer(&output_gadget, uint64_t(value < 0 ? -value : value),
+	print_integer(&output_gadget, value < 0 ? 0u - uint64_t(value) : uint64_t(value),
 	              value < 0, 10, 0, printf_width, (printf_width ? FLAGS_SPACE : 0) | FLAGS_LONG_LONG);
 }
 

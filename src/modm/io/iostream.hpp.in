@@ -241,7 +241,7 @@ public:
 	template<class Ret, class... Args>
 	IOStream&
 	operator << (Ret(*pointer)(Args...))
-	{ writePointer(reinterpret_cast<const void*>(&pointer)); return *this; }
+	{ writePointer(reinterpret_cast<const void*>(pointer)); return *this; }
 
 	inline IOStream&
 	operator << (IOStream& (*format)(IOStream&))

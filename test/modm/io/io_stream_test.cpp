@@ -22,6 +22,7 @@
 #include <stdio.h>	// snprintf
 #include <string.h>	// memset
 #include <limits>
+#include <cinttypes>
 
 // ----------------------------------------------------------------------------
 static modm_test::platform::IODevice device;
@@ -599,6 +600,13 @@ IoStreamTest::testFp()
 	TEST_ASSERT_EQUALS(myFuncPtr1, myFuncPtr1);
 	TEST_ASSERT_EQUALS(myFuncPtr1, myFuncPtr3);
 	TEST_ASSERT_DIFFERS(myFuncPtr1, myFuncPtr2);
+
+	// prints the address of the function, not of the parameter
+	char string[30];
+	snprintf(string, sizeof(string), "0x%0*" PRIXPTR, int(2 * sizeof(void*)), reinterpret_cast<uintptr_t>(myFuncPtr1));
+	(*stream) << myFuncPtr1;
+	TEST_ASSERT_EQUALS_ARRAY(string, device.buffer, strlen(string));
+	TEST_ASSERT_EQUALS(device.bytesWritten, strlen(string));
 }
 
 void
