@@ -136,7 +136,7 @@ public:
 		assertBaudrateInTolerance< result.frequency, frequency, tolerance >();
 
 		disable();
-		setPrescaler(Prescaler{result.index});
+		setPrescaler(Prescaler{uint8_t(result.index + 1)});
 		// enable the module
 		ADCSRA |= (1<<ADEN);
 	}
@@ -303,14 +303,14 @@ public:
 	static inline void
 	acknowledgeInterruptFlag()
 	{
-		ADCSRA &= ~(1<<ADIF);
+		ADCSRA |= (1<<ADIF);
 	}
 
 	/// Clears the interrupt flag if `flags` is set to `InterruptFlag::All`
 	static inline void
 	acknowledgeInterruptFlags(const InterruptFlag_t flags)
 	{
-		ADCSRA &= ~flags.value;
+		ADCSRA |= flags.value;
 	}
 
 	/// Enables the ADC Conversion Complete Interrupt
