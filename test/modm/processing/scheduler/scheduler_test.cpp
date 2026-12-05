@@ -90,3 +90,63 @@ SchedulerTest::testScheduler()
 	TEST_ASSERT_EQUALS(task3.order, 3);
 	TEST_ASSERT_EQUALS(task4.order, 1);
 }
+
+// ----------------------------------------------------------------------------
+static modm::Scheduler nestedScheduler;
+static bool lowRunning = false;
+static bool nestedOnce = false;
+static bool midRanInsideLow = false;
+static uint8_t lowRuns = 0, highRuns = 0, midRuns = 0;
+
+class FunctionTask : public modm::Scheduler::Task
+{
+public:
+	FunctionTask(void (*function)()) : function(function) {}
+	void run() override { function(); }
+	void (*function)();
+};
+
+void
+SchedulerTest::testNestedPriority()
+{
+	// the low priority task is interrupted by another scheduler tick
+	FunctionTask low([] {
+		lowRuns++;
+		lowRunning = true;
+		if (not nestedOnce) { nestedOnce = true; nestedScheduler.schedule(); }
+		lowRunning = false;
+	});
+	FunctionTask high([] { highRuns++; });
+	FunctionTask mid([] { midRuns++; midRanInsideLow |= lowRunning; });
+
+	nestedScheduler.scheduleTask(low, 1, 10);
+	nestedScheduler.scheduleTask(high, 2, 100);
+	nestedScheduler.scheduleTask(mid, 2, 5);
+
+	nestedScheduler.schedule();
+
+	// the nested tick may only preempt with higher priority tasks
+	TEST_ASSERT_EQUALS(highRuns, 1);
+	TEST_ASSERT_FALSE(midRanInsideLow);
+	TEST_ASSERT_EQUALS(midRuns, 1);
+	TEST_ASSERT_EQUALS(lowRuns, 2);
+}
+
+void
+SchedulerTest::testReadyTaskNotInsertedTwice()
+{
+	modm::Scheduler scheduler;
+	// a priority 0 task stays in the ready list, since it never runs
+	TestTask idle;
+	TestTask task;
+	scheduler.scheduleTask(idle, 1, 0);
+	scheduler.scheduleTask(task, 1, 1);
+
+	count = 1;
+	// used to loop forever in the ready list insertion on the third call
+	for (uint8_t ii = 0; ii < 5; ii++)
+		scheduler.schedule();
+
+	TEST_ASSERT_EQUALS(idle.order, 0);
+	TEST_ASSERT_EQUALS(task.order, 5);
+}

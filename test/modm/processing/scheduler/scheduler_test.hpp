@@ -19,4 +19,10 @@ class SchedulerTest : public unittest::TestSuite
 public:
 	void
 	testScheduler();
+
+	void
+	testNestedPriority();
+
+	void
+	testReadyTaskNotInsertedTwice();
 };

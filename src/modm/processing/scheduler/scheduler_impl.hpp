@@ -46,6 +46,8 @@ modm::Scheduler::scheduleInterupt()
 		item->time--;
 		if (item->time == 0) {
 			item->time = item->period;
+			// already in the ready list, inserting it twice would corrupt it
+			if (item->state == TaskListItem::READY) continue;
 
 			// add to ready list
 			if ((readyList == 0) ||
@@ -80,15 +82,18 @@ modm::Scheduler::scheduleInterupt()
 	{
 		item->state = TaskListItem::RUNNING;
 		readyList = item->nextReady;
+		const Priority previousPriority = currentPriority;
 		currentPriority = item->priority;
 		{
-			modm::atomic::Unlock();
+			modm::atomic::Unlock unlock;
 
 			// the actual execution of the task happens with interrupts
 			// enabled
 			item->task.run();
 		}
-		currentPriority = 0;
-		item->state = TaskListItem::WAITING;
+		currentPriority = previousPriority;
+		// a nested call may have made the task ready again
+		if (item->state == TaskListItem::RUNNING)
+			item->state = TaskListItem::WAITING;
 	}
 }
