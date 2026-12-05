@@ -33,6 +33,10 @@ class Tmp102;
 template < class I2cMaster >
 class Tmp175;
 
+// forward declaration for friending with lm75::Data
+template < class I2cMaster >
+class Ds1631;
+
 /// @ingroup modm_driver_lm75
 struct lm75
 {
@@ -92,6 +96,8 @@ public:
 	{
 		template < class I2cMaster >
 		friend class Lm75;
+		template < class I2cMaster >
+		friend class Ds1631;
 
 	public:
 		/// @return the temperature as a signed float in Celsius
