@@ -117,15 +117,16 @@ struct as5600
 
 	enum class FastFilterThreshold : uint16_t
 	{
-		LSB6 = 0,
-		LSB7 = 1,
-		LSB9 = 2,
-		LSB18 = 3,
-		LSB21 = 4,
-		LSB24 = 5,
-		LSB10 = 6
+		SlowFilterOnly = 0,
+		LSB6 = 1,
+		LSB7 = 2,
+		LSB9 = 3,
+		LSB18 = 4,
+		LSB21 = 5,
+		LSB24 = 6,
+		LSB10 = 7
 	};
-	using FastFilterThreshold_t = Configuration<Config_t, FastFilterThreshold, 0b11, 10>;
+	using FastFilterThreshold_t = Configuration<Config_t, FastFilterThreshold, 0b111, 10>;
 
 	enum class Burn : uint8_t
 	{
@@ -213,8 +214,7 @@ public:
 	bool
 	burn(Burn flags)
 	{
-		buffer[0] = static_cast<uint8_t>(flags);
-		return write(Register::BURN, buffer, 1);
+		return write(Register::BURN, static_cast<uint8_t>(flags));
 	}
 
 	Data
