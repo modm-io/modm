@@ -59,7 +59,7 @@ template < class Transport >
 bool
 Ixm42xxx< Transport >::readTempData()
 {
-    return readRegister(Register::TEMP_DATA1, data.sensorData.temp, 2);
+    return readRegister(Register::TEMP_DATA1, reinterpret_cast<uint8_t*>(&data.sensorData.temp), 2);
 }
 
 // -----------------------------------------------------------------------------
@@ -68,7 +68,7 @@ template < class Transport >
 bool
 Ixm42xxx< Transport >::readAccelData()
 {
-    return readRegister(Register::ACCEL_DATA_X1, data.sensorData.accel, 6);
+    return readRegister(Register::ACCEL_DATA_X1, reinterpret_cast<uint8_t*>(data.sensorData.accel), 6);
 }
 
 // -----------------------------------------------------------------------------
@@ -77,7 +77,7 @@ template < class Transport >
 bool
 Ixm42xxx< Transport >::readGyroData()
 {
-    return readRegister(Register::GYRO_DATA_X1, data.sensorData.gyro, 6);
+    return readRegister(Register::GYRO_DATA_X1, reinterpret_cast<uint8_t*>(data.sensorData.gyro), 6);
 }
 
 // -----------------------------------------------------------------------------

@@ -48,9 +48,9 @@ FifoPacket::getGyro() const
     Vector3li g;
     if (header & HEADER_20)
     {
-        g.x = ((gyro[0] << 3) | (extension[0] & 0x0F));
-        g.y = ((gyro[1] << 3) | (extension[1] & 0x0F));
-        g.z = ((gyro[2] << 3) | (extension[2] & 0x0F));
+        g.x = ((gyro[0] << 3) | ((extension[0] & 0x0F) >> 1));
+        g.y = ((gyro[1] << 3) | ((extension[1] & 0x0F) >> 1));
+        g.z = ((gyro[2] << 3) | ((extension[2] & 0x0F) >> 1));
     }
     else
     {
@@ -91,7 +91,7 @@ FifoPacket::parse(std::span<const uint8_t> fifoData, FifoPacket &fifoPacket, uin
             }
             else
             {
-                std::memcpy(&fifoPacket.temp, fifoData.data() + fifoIndex, 1);
+                fifoPacket.temp = int8_t(fifoData[fifoIndex]);
                 fifoIndex += 1;
             }
         }
