@@ -79,6 +79,10 @@ class Hmc5843 : public hmc5843, public Hmc58x3< I2cMaster >
 			lround(4.5 * 30),
 			lround(6.5 * 30),
 	};
+	/// digital resolution in 10 LSB/Ga
+	static constexpr uint8_t resolutionValues[8] = {
+			162, 130, 97, 78, 53, 46, 39, 28,
+	};
 
 public:
 	/// Constructor, requires a hmc58x3::Data object, sets address to default of 0x1e
@@ -89,7 +93,7 @@ public:
 
 	bool inline
 	configure(MeasurementRate rate=MeasurementRate::Hz10, Gain gain=Gain::Ga1_0)
-	{ return this->configureRaw(uint8_t(rate), uint8_t(gain), gainValues); }
+	{ return this->configureRaw(uint8_t(rate), uint8_t(gain), gainValues, resolutionValues); }
 
 	bool inline
 	setMeasurementRate(MeasurementRate rate)
@@ -97,7 +101,7 @@ public:
 
 	bool inline
 	setGain(Gain gain)
-	{ return this->setGainRaw(uint8_t(gain), gainValues); }
+	{ return this->setGainRaw(uint8_t(gain), gainValues, resolutionValues); }
 };
 
 }	// namespace modm

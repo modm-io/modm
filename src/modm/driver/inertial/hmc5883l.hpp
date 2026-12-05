@@ -16,6 +16,7 @@
 
 #include "hmc58x3.hpp"
 #include <cmath>
+#include <utility>
 
 namespace modm
 {
@@ -38,7 +39,7 @@ struct hmc5883 : public hmc58x3
 		Ga0_88 = 0,
 		Ga1_3 = int(ConfigB::GN0),
 		Ga1_9 = int(ConfigB::GN1),
-		Ga2_5 = int(ConfigB::GN1) | int(ConfigB::GN2),
+		Ga2_5 = int(ConfigB::GN1) | int(ConfigB::GN0),
 		Ga4_0 = int(ConfigB::GN2),
 		Ga4_7 = int(ConfigB::GN2) | int(ConfigB::GN0),
 		Ga5_6 = int(ConfigB::GN2) | int(ConfigB::GN1),
@@ -87,6 +88,10 @@ class Hmc5883 : public hmc5883, public Hmc58x3< I2cMaster >
 			lround(5.6 * 30),
 			lround(8.1 * 30),
 	};
+	/// digital resolution in 10 LSB/Ga
+	static constexpr uint8_t resolutionValues[8] = {
+			137, 109, 82, 66, 44, 39, 33, 23,
+	};
 
 public:
 	/// Constructor, requires a hmc58x3::Data object, sets address to default of 0x1e
@@ -99,7 +104,7 @@ public:
 	configure(MeasurementRate rate=MeasurementRate::Hz15,
 			  Gain gain=Gain::Ga1_3,
 			  MeasurementAverage average=MeasurementAverage::Average1)
-	{ return this->configureRaw(uint8_t(rate), uint8_t(gain), gainValues, uint8_t(average)); }
+	{ return this->configureRaw(uint8_t(rate), uint8_t(gain), gainValues, resolutionValues, uint8_t(average)); }
 
 	bool inline
 	setMeasurementAverage(MeasurementAverage average)
@@ -111,7 +116,17 @@ public:
 
 	bool inline
 	setGain(Gain gain)
-	{ return this->setGainRaw(uint8_t(gain), gainValues); }
+	{ return this->setGainRaw(uint8_t(gain), gainValues, resolutionValues); }
+
+	bool inline
+	readMagneticField()
+	{
+		if (not Hmc58x3<I2cMaster>::readMagneticField()) return false;
+		// The HMC5883L data registers are ordered X, Z, Y
+		std::swap(this->data.data[2], this->data.data[4]);
+		std::swap(this->data.data[3], this->data.data[5]);
+		return true;
+	}
 };
 
 }	// namespace modm

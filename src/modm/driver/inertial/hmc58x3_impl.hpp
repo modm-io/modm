@@ -41,7 +41,7 @@ modm::Hmc58x3<I2cMaster>::readMagneticField()
 // MARK: - base methods
 template < typename I2cMaster >
 bool
-modm::Hmc58x3<I2cMaster>::configureRaw(uint8_t rate, uint8_t gain, const uint8_t* gainValues, uint8_t average)
+modm::Hmc58x3<I2cMaster>::configureRaw(uint8_t rate, uint8_t gain, const uint8_t* gainValues, const uint8_t* resolutionValues, uint8_t average)
 {
 	rawBuffer[0] = rate | average;
 	rawBuffer[1] = gain;
@@ -51,6 +51,7 @@ modm::Hmc58x3<I2cMaster>::configureRaw(uint8_t rate, uint8_t gain, const uint8_t
 	{
 		// look-up the gain for the data object
 		data.gain = gainValues[((gain >> 5) & 0x07)];
+		data.resolution = resolutionValues[((gain >> 5) & 0x07)];
 		return true;
 	}
 
@@ -59,7 +60,7 @@ modm::Hmc58x3<I2cMaster>::configureRaw(uint8_t rate, uint8_t gain, const uint8_t
 
 template < typename I2cMaster >
 bool
-modm::Hmc58x3<I2cMaster>::setGainRaw(uint8_t gain, const uint8_t* gainValues)
+modm::Hmc58x3<I2cMaster>::setGainRaw(uint8_t gain, const uint8_t* gainValues, const uint8_t* resolutionValues)
 {
 	rawBuffer[1] = (rawBuffer[1] & ~uint8_t(ConfigB::GN_Mask)) | gain;
 
@@ -67,6 +68,7 @@ modm::Hmc58x3<I2cMaster>::setGainRaw(uint8_t gain, const uint8_t* gainValues)
 	{
 		// look-up the gain for the data object
 		data.gain = gainValues[((gain >> 5) & 0x07)];
+		data.resolution = resolutionValues[((gain >> 5) & 0x07)];
 		return true;
 	}
 

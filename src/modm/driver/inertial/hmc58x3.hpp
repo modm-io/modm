@@ -161,6 +161,7 @@ public:
 	private:
 		uint8_t data[6];
 		uint8_t gain;
+		uint8_t resolution;	// in 10 LSB/Ga
 
 		inline bool
 		isOverflow(uint8_t index)
@@ -175,7 +176,7 @@ public:
 		{
 			int16_t* rawData = reinterpret_cast<int16_t*>(data);
 			int16_t fieldValue = modm::fromBigEndian(rawData[index]);
-			return (fieldValue / 2048.f) * getGain();
+			return fieldValue / (resolution * 10.f);
 		}
 	};
 }; // struct hmc58x3
@@ -205,10 +206,10 @@ public:
 protected:
 	/// @cond
 	bool
-	configureRaw(uint8_t rate, uint8_t gain, const uint8_t* gainValues, uint8_t average=0);
+	configureRaw(uint8_t rate, uint8_t gain, const uint8_t* gainValues, const uint8_t* resolutionValues, uint8_t average=0);
 
 	bool
-	setGainRaw(uint8_t gain, const uint8_t* gainValues);
+	setGainRaw(uint8_t gain, const uint8_t* gainValues, const uint8_t* resolutionValues);
 	/// @endcond
 
 
