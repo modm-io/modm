@@ -38,9 +38,13 @@ template < typename I2cMaster >
 bool
 modm::Pca9548a<I2cMaster>::readCommandRegister(uint8_t &command_register)
 {
-	command_register = buffer[0];
-	current_command_register = command_register;
-	return I2cDevice<I2cMaster>::read(buffer, 1);
+	if (I2cDevice<I2cMaster>::read(buffer, 1))
+	{
+		command_register = buffer[0];
+		current_command_register = command_register;
+		return true;
+	}
+	return false;
 }
 
 template < typename I2cMaster >
@@ -51,8 +55,8 @@ modm::Pca9548a<I2cMaster>::writeCommandRegister(uint8_t command_register)
 		// No change, return without bus operation
 		return true;
 	}
-	current_command_register = command_register;
-
 	buffer[0] = command_register;
-	return I2cDevice<I2cMaster>::write(buffer, 1);
+	if (not I2cDevice<I2cMaster>::write(buffer, 1)) return false;
+	current_command_register = command_register;
+	return true;
 }
