@@ -502,7 +502,7 @@ Iwr6843aop<ControlUart, DataUart, SyncPin, FrameQueueSize, MaxPointsPerFrame,
 		const auto tlvPayloadLength = readU32(packet + tlvOffset + 4);
 		const std::size_t tlvTotalLength =
 			TlvHeaderLength + static_cast<std::size_t>(tlvPayloadLength);
-		if (tlvOffset + tlvTotalLength > packetLength) { return false; }
+		if (tlvPayloadLength > packetLength - tlvOffset - TlvHeaderLength) { return false; }
 
 		const uint8_t *payload = packet + tlvOffset + TlvHeaderLength;
 		const std::size_t payloadLength = tlvPayloadLength;
@@ -621,16 +621,16 @@ Iwr6843aop<ControlUart, DataUart, SyncPin, FrameQueueSize, MaxPointsPerFrame,
 	frame.temperatureStatistics = TemperatureStatistics{
 		.reportValid = readU32(payload + 0),
 		.timeStamp = readU32(payload + 4),
-		.tempRx0 = static_cast<float>(readU16(payload + 8)),
-		.tempRx1 = static_cast<float>(readU16(payload + 10)),
-		.tempRx2 = static_cast<float>(readU16(payload + 12)),
-		.tempRx3 = static_cast<float>(readU16(payload + 14)),
-		.tempTx0 = static_cast<float>(readU16(payload + 16)),
-		.tempTx1 = static_cast<float>(readU16(payload + 18)),
-		.tempTx2 = static_cast<float>(readU16(payload + 20)),
-		.tempPm = static_cast<float>(readU16(payload + 22)),
-		.tempDig0 = static_cast<float>(readU16(payload + 24)),
-		.tempDig1 = static_cast<float>(readU16(payload + 26)),
+		.tempRx0 = static_cast<float>(readI16(payload + 8)),
+		.tempRx1 = static_cast<float>(readI16(payload + 10)),
+		.tempRx2 = static_cast<float>(readI16(payload + 12)),
+		.tempRx3 = static_cast<float>(readI16(payload + 14)),
+		.tempTx0 = static_cast<float>(readI16(payload + 16)),
+		.tempTx1 = static_cast<float>(readI16(payload + 18)),
+		.tempTx2 = static_cast<float>(readI16(payload + 20)),
+		.tempPm = static_cast<float>(readI16(payload + 22)),
+		.tempDig0 = static_cast<float>(readI16(payload + 24)),
+		.tempDig1 = static_cast<float>(readI16(payload + 26)),
 	};
 	return true;
 }
