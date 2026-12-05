@@ -303,6 +303,14 @@ f7()
 	modm::this_fiber::yield(); // goto 6
 	modm::this_fiber::sleep_until(modm::Clock::now() - 50ms);
 	TEST_ASSERT_EQUALS(state++, 7u);
+	// unsigned time_point in the past must not wrap around to ~49 days
+	modm::Clock::time_point deadline = modm::Clock::now();
+	deadline -= 50ms;
+	modm::this_fiber::sleep_until(deadline);
+	TEST_ASSERT_EQUALS(state++, 8u);
+	// negative duration must not wrap around to ~49 days
+	modm::this_fiber::sleep_for(-5ms);
+	TEST_ASSERT_EQUALS(state++, 9u);
 }
 
 static void
