@@ -13,6 +13,8 @@
 #define MODM_UI_LINEAR_ANIMATION_HPP
 
 #include <stdint.h>
+#include <algorithm>
+#include <limits>
 #include <modm/architecture/interface/clock.hpp>
 #include <modm/math/utils/arithmetic_traits.hpp>
 #include <modm/processing/timer.hpp>

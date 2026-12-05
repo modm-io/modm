@@ -67,7 +67,8 @@ public:
 		if (frames[1].length < fadeLength) frames[1].length = 0;
 		else frames[1].length -= fadeLength;
 
-		frames[3].length = period - frames[1].length;
+		const uint32_t length = frames[1].length + fadeLength;
+		frames[3].length = (period > length) ? period - length : 0;
 	}
 
 	/// @param	onFade		the time is takes to turn on in ms

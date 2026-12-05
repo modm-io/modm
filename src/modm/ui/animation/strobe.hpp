@@ -80,10 +80,11 @@ public:
 		if (dutyCycle3 > remaining) return false;
 		remaining -= dutyCycle3;
 		frames[5].length = static_cast<uint32_t>(period) * dutyCycle3 / 100;
-		if (frames[5].length <= fadeLength) frames[1].length = 0;
+		if (frames[5].length <= fadeLength) frames[5].length = 0;
 		else frames[5].length -= fadeLength;
 
-		frames[7].length = period - fadeLength * 2 - frames[1].length - frames[5].length;
+		const uint32_t length = fadeLength * 2 + frames[1].length + frames[3].length + frames[5].length;
+		frames[7].length = (period > length) ? period - length : 0;
 		return true;
 	}
 
