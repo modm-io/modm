@@ -281,10 +281,11 @@ void
 	 * Overrun Interrupt, Noise flag detected, Framing Error, Parity Error
 	 * p779: "It is cleared by a software sequence (an read to the
 	 * USART_SR register followed by a read to the USART_DR register"
+	 * Only read DR if one of these flags is actually set, otherwise a
+	 * received byte is discarded.
 	 */
-	if (flags.value & 0xful) {
+	if ({{ peripheral }}->SR & flags.value & 0xful) {
 		uint32_t tmp;
-		tmp = {{ peripheral }}->SR;
 		tmp = {{ peripheral }}->DR;
 		(void) tmp;
 	}

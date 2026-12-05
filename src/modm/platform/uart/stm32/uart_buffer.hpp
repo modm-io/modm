@@ -118,7 +118,7 @@ public:
 	static std::size_t
 	transmitBufferSize() { return txBuffer.getSize(); }
 
-	std::size_t
+	static std::size_t
 	discardTransmitBuffer()
 	{
 		{
