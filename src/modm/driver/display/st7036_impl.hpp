@@ -40,7 +40,10 @@ modm::St7036<SPI, CS, RS, Width, Heigth>::initialize()
 	accessor::Flash<uint8_t> config(st7036::configuration);
 	for (uint8_t i = 0; i < 10; ++i)
 	{
-		writeCommand(config[i]);
+		uint8_t command = config[i];
+		// Bias Set: FX must be high in 3-line mode
+		if (i == 1 and Heigth == 3) command |= 0x01;
+		writeCommand(command);
 	}
 }
 
@@ -64,12 +67,13 @@ modm::St7036<SPI, CS, RS, Width, Heigth>::execute(Command command)
 
 template <typename SPI, typename CS, typename RS, unsigned int Width, unsigned int Heigth>
 void
-modm::St7036<SPI, CS, RS, Width, Heigth>::setCursor(uint8_t newLine, uint8_t newColumn)
+modm::St7036<SPI, CS, RS, Width, Heigth>::setCursor(uint8_t newColumn, uint8_t newLine)
 {
 	this->column = newColumn;
 	this->line = newLine;
 
-	newColumn += 0x40 * newLine;
+	// 3-line mode starts the lines at 0x00, 0x10 and 0x20, 2-line mode at 0x00 and 0x40
+	newColumn += (Heigth == 3 ? 0x10 : 0x40) * newLine;
 	writeCommand(0x80 | newColumn);
 }
 

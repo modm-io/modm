@@ -44,7 +44,7 @@ void
 modm::Hd44780<DATA, RW, RS, E>::setCursor(uint8_t column, uint8_t line)
 {
 	this->column = (column <= this->lineWidth ? column : this->lineWidth);
-	this->line   = (line   <= this->lineCount ? line   : this->lineCount);
+	this->line   = (line   < this->lineCount ? line   : this->lineCount - 1);
 
 	uint8_t address = this->column + 0x40 * this->line;
 	if (this->line >= 2) {
@@ -67,7 +67,7 @@ void
 modm::Hd44780<DATA, RW, RS, E>::writeCGRAM(uint8_t character, const uint8_t *cg)
 {
 	// There are only 8 characters in CGRAM
-	if (character > 8) {
+	if (character >= 8) {
 		return;
 	}
 	while(not driver::writeCGRAM(character, cg))
@@ -118,7 +118,7 @@ void
 modm::Hd44780Dual<DATA, RW, RS, E1, E2>::setCursor(uint8_t column, uint8_t line)
 {
 	this->column = (column <= this->lineWidth ? column : this->lineWidth);
-	this->line = (line <= this->lineCount ? line : this->lineCount);
+	this->line = (line < this->lineCount ? line : this->lineCount - 1);
 
 	uint8_t address = this->column;
 	if (this->line & 0x01) {
