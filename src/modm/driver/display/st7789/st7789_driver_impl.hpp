@@ -107,7 +107,7 @@ St7789Driver<Interface, Width, Height>::writeData(data data)
 		Interface::continueData(data);
 	} else
 	{
-		for (size_t i = 0; i < data.size() - 1; i += 2)
+		for (size_t i = 0; i + 1 < data.size(); i += 2)
 		{
 			Interface::continueData(data[i + 1]);
 			Interface::continueData(data[i + 0]);

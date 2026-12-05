@@ -118,7 +118,7 @@ template <typename INTERFACE>
 void
 modm::ParallelTft<INTERFACE>::setPixel(int16_t x, int16_t y)
 {
-	if (x >= MAX_X || y >= MAX_Y) {
+	if (x < 0 || y < 0 || x >= MAX_X || y >= MAX_Y) {
 		return;
 	}
 
