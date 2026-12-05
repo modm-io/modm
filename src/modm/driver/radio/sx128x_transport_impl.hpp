@@ -94,7 +94,7 @@ Sx128xTransportUart<Uart>::writeCommandSingleData(Command command, uint8_t *data
     command.getOpcode(commandBuffer);
     if (this->write(commandBuffer[0])) {
         if (data != nullptr) {
-            return this->read(data);
+            return this->read(*data);
         } else {
             return true;
         }

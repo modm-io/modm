@@ -48,7 +48,7 @@ bool
 Sx128x< Transport, Reset, Busy >::getStatus(sx128x::Status *status)
 {
     // The GetStatus command can be issued at any time
-    return this->writeCommandSingleData(Opcode::GetStatus, std::span{status, 1});
+    return this->writeCommandSingleData(Opcode::GetStatus, (uint8_t *) status);
 }
 
 // -----------------------------------------------------------------------------
@@ -251,7 +251,7 @@ bool
 Sx128x< Transport, Reset, Busy >::getPacketType(PacketType *packetType)
 {
     modm::this_fiber::poll([&]{ return not isBusy(); });
-    if (this->readCommand(Opcode::GetPacketType, std::span{(uint8_t *) packetType, 1}))
+    if (this->readCommand(Opcode::GetPacketType, std::span{buffer, 1}))
     {
         *packetType = PacketType(buffer[0]);
         return true;
