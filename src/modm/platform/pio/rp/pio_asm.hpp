@@ -136,7 +136,7 @@ namespace modm::platform::pio
 			static constexpr const Opcode opcode = Opcode::JMP;
 			static constexpr const JmpCondition condition_value = JmpCondition::ALWAYS;
 			static constexpr const uint16_t addr_value = addr;
-			static_assert(addr_value < 0x0f, "Invalid addr");
+			static_assert(addr_value < 32, "Invalid addr");
 
 			using LabelName = Label;
 			using Base = InstructionEncoding<Jmp<Label,addr>>;
@@ -613,7 +613,7 @@ namespace modm::platform::pio
 		};
 
 
-		template <uint32_t count_t = 0,bool sideset_is_opt_t = true, uint16_t delay_max_t = 31, uint16_t sideset_max_t = 0>
+		template <uint32_t count_t = 0,bool sideset_is_opt_t = false, uint16_t delay_max_t = 31, uint16_t sideset_max_t = 0>
 		struct ProgramSettings {
 			static constexpr uint32_t count = count_t;
 			static constexpr uint32_t sideset_count = sideset_is_opt_t ? (count_t+1) : count_t;
@@ -666,7 +666,7 @@ namespace modm::platform::pio
 						res |= 1 << 4;
 					}
 				} else {
-					static_assert(settings::sideset_is_opt, "sideset is not optional");
+					static_assert(settings::sideset_is_opt or settings::count == 0, "sideset is not optional");
 				}
 				//static_assert(side < (1<<sideset_count),"side bits overflow");
 				return res;

@@ -114,9 +114,9 @@ namespace modm::platform::pio
 
 		template< class SystemClock, frequency_t freq, percent_t tolerance=pct(1) >
 		constexpr StateMachineConfig& setFrequency() {
-			static_assert(freq <= SystemClock::PeriFrequency and
-						  SystemClock::PeriFrequency <= freq  * 65535ull,
-					"SystemClock::PeriFrequency must be in the range [freq, 65535 x freq].");
+			static_assert(freq <= SystemClock::SysFrequency and
+						  SystemClock::SysFrequency <= freq  * 65535ull,
+					"SystemClock::SysFrequency must be in the range [freq, 65535 x freq].");
 			// 16.8 fractional freq generator
 			constexpr uint64_t min = (1ul << 8);
 			constexpr uint64_t max = (1ul << 24) - 1ul;
