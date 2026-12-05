@@ -87,7 +87,7 @@ DataDouble::calculateCalibratedPressure()
 
 	double var2 = var1 * var1 * P6 / double(32'768.0);
 	var2 = var2 + var1 * P5 * double(2.0);
-	var2 = var2 / double(4.0) + (P4 * double(65'636.0));
+	var2 = var2 / double(4.0) + (P4 * double(65'536.0));
 
 	var1 = (P3 * var1 * var1 / double(524'288.0) + P2 * var1) / double(524'288.0);
 	var1 = (double(1.0) + var1 / double(32'768.0)) * P1;

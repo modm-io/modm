@@ -134,8 +134,8 @@ modm::Bme280<I2cMaster>::initialize(Mode mode, Oversampling pressure, Oversampli
 	{
 		data.calibration.H2 = (calBuffer[1] << 8) | calBuffer[0];
 		data.calibration.H3 =  calBuffer[2];
-		data.calibration.H4 = (uint16_t(calBuffer[3]) << 4) | (calBuffer[4] & 0x0f);
-		data.calibration.H5 = (uint16_t(calBuffer[5]) << 4) | (calBuffer[4] >>   4);
+		data.calibration.H4 = int16_t(int8_t(calBuffer[3])) * 16 | (calBuffer[4] & 0x0f);
+		data.calibration.H5 = int16_t(int8_t(calBuffer[5])) * 16 | (calBuffer[4] >>   4);
 		data.calibration.H6 =  calBuffer[6];
 
 		return true;
