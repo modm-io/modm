@@ -29,10 +29,11 @@ modm::L3gd20<Transport>::configure(Scale scale, MeasurementRate rate)
 {
 	// MeasurementRate must be set in Control1
 	rawBuffer[0] = i(rate) | 0x0F;
-	rawBuffer[0] = 0x0F;
 	// Scale must be set in Control4
 	rawBuffer[3] = i(scale);
-	data.scale = (i(scale) >> 4) + 1;
+	// 8.75, 17.5, 70, 70 mdps/LSB for FS = 0..3
+	const uint8_t fs = i(scale) >> 4;
+	data.scale = (fs & 0b10) ? 8 : fs + 1;
 
 	if (this->write(i(Register::CTRL_REG1), rawBuffer[0]))
 	{
@@ -49,7 +50,8 @@ modm::L3gd20<Transport>::updateControlRegister(uint8_t index, Control_t setMask,
 	// update the scale in the data object, if we update CTRL_REG4 (index 3)
 	if (index == 3)
 	{
-		data.scale = ((Control4_t(rawBuffer[3]) & (Control4::FS1 | Control4::FS0)).value >> 4) + 1;
+		const uint8_t fs = (Control4_t(rawBuffer[3]) & (Control4::FS1 | Control4::FS0)).value >> 4;
+		data.scale = (fs & 0b10) ? 8 : fs + 1;
 	}
 
 	return this->write(0x20 + index, rawBuffer[index]);
