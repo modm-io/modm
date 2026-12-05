@@ -199,7 +199,7 @@ public:
 	/// Read current samples of ADC conversions for all channels.
 	bool
 	readColor()
-	{ return readRegisters(RegisterAddress::DATA1LOW, data.data+1, sizeof(data.data)); }
+	{ return readRegisters(RegisterAddress::DATA1LOW, data.data+1, sizeof(data.data)-1); }
 
 public:
 	bool
