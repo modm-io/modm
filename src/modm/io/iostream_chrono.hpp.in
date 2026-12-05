@@ -161,7 +161,7 @@ operator << (modm::IOStream& s, const std::chrono::duration<Rep, Period>& d)
 	if constexpr (std::is_same_v<typename Period::type, std::centi>)		s << "cs";
 	if constexpr (std::is_same_v<typename Period::type, std::deci>)			s << "ds";
 	if constexpr (std::is_same_v<typename Period::type, std::ratio<1>>)		s << 's';
-	if constexpr (std::is_same_v<typename Period::type, std::deca>)			s << "as";
+	if constexpr (std::is_same_v<typename Period::type, std::deca>)			s << "das";
 	if constexpr (std::is_same_v<typename Period::type, std::hecto>)		s << "hs";
 	if constexpr (std::is_same_v<typename Period::type, std::kilo>)			s << "ks";
 	if constexpr (std::is_same_v<typename Period::type, std::mega>)			s << "Ms";
@@ -189,10 +189,10 @@ operator << (modm::IOStream& s, const std::tm& tm)
 {
 %% if options.with_printf
 	s.printf("%04" PRIu16 "-%02" PRIu8 "-%02" PRIu8 " %02" PRIu8 ":%02" PRIu8 ":%02" PRIu8,
-			 uint16_t(tm.tm_year + 1900u), uint8_t(tm.tm_mon), uint8_t(tm.tm_mday),
+			 uint16_t(tm.tm_year + 1900u), uint8_t(tm.tm_mon + 1), uint8_t(tm.tm_mday),
 			 uint8_t(tm.tm_hour), uint8_t(tm.tm_min), uint8_t(tm.tm_sec));
 %% else
-	s << (tm.tm_year + 1900u) << '-' << tm.tm_mon << '-' << tm.tm_mday << ' ';
+	s << (tm.tm_year + 1900u) << '-' << (tm.tm_mon + 1) << '-' << tm.tm_mday << ' ';
 	s << tm.tm_hour << ':' << tm.tm_min << ':' << tm.tm_sec;
 %% endif
 	return s;
