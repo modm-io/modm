@@ -28,7 +28,8 @@ def prepare(module, options):
     module.depends(
         ":architecture:i2c.device",
         ":architecture:register",
-        ":math:utils")
+        ":math:utils",
+        ":processing:timer")
     return True
 
 def build(env):

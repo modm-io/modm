@@ -13,7 +13,6 @@
 #	error  "Don't include this file directly, use 'gpio_sampler.hpp' instead!"
 #endif
 
-#include <modm/architecture/interface/memory.hpp>
 #include <modm/architecture/interface/atomic_lock.hpp>
 #include <modm/platform/device.hpp>
 #include <modm/platform/exti/exti.hpp>

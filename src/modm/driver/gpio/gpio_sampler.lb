@@ -27,6 +27,7 @@ def prepare(module, options):
         ":platform:gpio",
         ":platform:exti",
         ":platform:core",
+        ":architecture:atomic",
         ":architecture:interrupt")
     return True
 

@@ -16,6 +16,7 @@
 #include <modm/architecture/interface/spi_device.hpp>
 #include <modm/architecture/interface/gpio.hpp>
 #include <modm/architecture/interface/fiber.hpp>
+#include <modm/math/utils/endianness.hpp>
 
 #include <array>
 #include <tuple>

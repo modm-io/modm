@@ -29,7 +29,8 @@ All of these are compatible with the TSC2046.
 def prepare(module, options):
     module.depends(
         ":architecture:spi.device",
-        ":architecture:fiber")
+        ":architecture:fiber",
+        ":math:utils")
     return True
 
 def build(env):
