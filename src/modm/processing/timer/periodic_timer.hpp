@@ -64,7 +64,7 @@ public:
 				{
 					const auto skipped{diff / this->_interval};
 					this->_start += skipped * this->_interval;
-					count = skipped + ((diff % this->_interval).count() ? 1 : 0);
+					count += skipped;
 				}
 			}
 			else {
