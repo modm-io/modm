@@ -64,7 +64,7 @@ unsigned SEGGER_RTT_GetBytesInDownBuffer(unsigned BufferIndex) {
 	if (RdOff <= WrOff) {
 		r = WrOff - RdOff;
 	} else {
-		r = pRTTCB->aDown[BufferIndex].SizeOfBuffer - (WrOff - RdOff);
+		r = pRTTCB->aDown[BufferIndex].SizeOfBuffer - (RdOff - WrOff);
 	}
 	return r;
 }

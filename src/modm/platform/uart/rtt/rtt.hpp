@@ -64,12 +64,10 @@ public:
 	static write(const uint8_t *data, std::size_t length)
 	{
 		if (length == 0) return 0;
-		if (not SEGGER_RTT_WriteSkipNoLock(Channel, data, length))
-		{
-			const std::size_t available = std::min<size_t>(SEGGER_RTT_GetAvailWriteSpace(Channel), length);
-			if (available and SEGGER_RTT_WriteSkipNoLock(Channel, data, available))
-				return available;
-		}
+		if (SEGGER_RTT_WriteSkipNoLock(Channel, data, length)) return length;
+		const std::size_t available = std::min<size_t>(SEGGER_RTT_GetAvailWriteSpace(Channel), length);
+		if (available and SEGGER_RTT_WriteSkipNoLock(Channel, data, available))
+			return available;
 		return 0;
 	}
 
