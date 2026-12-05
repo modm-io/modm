@@ -82,7 +82,8 @@ struct ds1302
 
 		inline uint8_t
 		getYear() {
-			return data[6];
+			// all eight bits are BCD digits for the years 00-99
+			return (data[6] >> 4) * 10 + (data[6] & 0x0f);
 		}
 
 		inline bool
