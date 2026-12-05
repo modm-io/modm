@@ -126,7 +126,7 @@ public:
 	Control4 : uint8_t
 	{
 		BDU = Bit7,		///< Block data update. (0: continuos update; 1: output registers not updated until MSb and LSb reading)
-		BLE = Bit6,		///< Big/little endian data selection. (1: Data LSb @ lower address; 0: Data MSb @ lower address)
+		BLE = Bit6,		///< Big/little endian data selection. (0: Data LSb @ lower address; 1: Data MSb @ lower address)
 
 		FS1 = Bit5,
 		FS0 = Bit4,
@@ -386,25 +386,25 @@ public:
 	bool inline
 	updateControl(Control1_t setMask, Control1_t clearMask = Control1_t(0xff))
 	{
-		return updateControlRegister(1, setMask, clearMask);
+		return updateControlRegister(0, setMask, clearMask);
 	}
 
 	bool inline
 	updateControl(Control2_t setMask, Control2_t clearMask = Control2_t(0xff))
 	{
-		return updateControlRegister(2, setMask, clearMask);
+		return updateControlRegister(1, setMask, clearMask);
 	}
 
 	bool inline
 	updateControl(Control3_t setMask, Control3_t clearMask = Control3_t(0xff))
 	{
-		return updateControlRegister(3, setMask, clearMask);
+		return updateControlRegister(2, setMask, clearMask);
 	}
 
 	bool inline
 	updateControl(Control4_t setMask, Control4_t clearMask = Control4_t(0xff))
 	{
-		return updateControlRegister(0, setMask, clearMask);
+		return updateControlRegister(3, setMask, clearMask);
 	}
 
 	bool inline
@@ -450,7 +450,7 @@ public:
 	{ return Control6_t(rawBuffer[5]); }
 
 	uint8_t getReference()
-	{ return rawBuffer[5]; }
+	{ return rawBuffer[6]; }
 
 	FifoControl_t getFifoControl()
 	{ return FifoControl_t(rawBuffer[14]); }

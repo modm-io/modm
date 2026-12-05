@@ -30,7 +30,7 @@ modm::Lsm303a<I2cMaster>::configure(Scale scale, MeasurementRate rate)
 	// MeasurementRate must be set in Control1
 	rawBuffer[0] = i(rate) | 0x07;
 	// Scale must be set in Control4
-	rawBuffer[3] = (r(scale) | Control4::HR | Control4::BLE).value;
+	rawBuffer[3] = (r(scale) | Control4::HR).value;
 
 	if (scale == Scale::G2) data.scale = 1;
 	else if (scale == Scale::G4) data.scale = 2;
@@ -69,7 +69,7 @@ modm::Lsm303a<I2cMaster>::readAcceleration()
 	if (this->read(i(Register::STATUS) | 0x80, rawBuffer + 7, 9))
 	{
 		// copy the memory
-		std::memcpy(data.data, rawBuffer + 7, 6);
+		std::memcpy(data.data, rawBuffer + 8, 6);
 		return true;
 	}
 
