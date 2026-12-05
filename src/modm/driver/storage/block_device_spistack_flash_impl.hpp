@@ -44,7 +44,7 @@ bool
 modm::BdSpiStackFlash<SpiBlockDevice, DieCount>::read(uint8_t* buffer, bd_address_t address, bd_size_t size)
 {
 	std::lock_guard lock{mutex};
-	if((size == 0) || (size % BlockSizeRead != 0) || (address + size > DeviceSize)) {
+	if((size == 0) || (size % BlockSizeRead != 0) || (size > DeviceSize) || (address > DeviceSize - size)) {
 		return false;
 	}
 
@@ -71,7 +71,7 @@ bool
 modm::BdSpiStackFlash<SpiBlockDevice, DieCount>::program(const uint8_t* buffer, bd_address_t address, bd_size_t size)
 {
 	std::lock_guard lock{mutex};
-	if((size == 0) || (size % BlockSizeWrite != 0) || (address + size > DeviceSize)) {
+	if((size == 0) || (size % BlockSizeWrite != 0) || (size > DeviceSize) || (address > DeviceSize - size)) {
 		return false;
 	}
 
@@ -98,7 +98,7 @@ bool
 modm::BdSpiStackFlash<SpiBlockDevice, DieCount>::erase(bd_address_t address, bd_size_t size)
 {
 	std::lock_guard lock{mutex};
-	if((size == 0) || (size % BlockSizeErase != 0) || (address + size > DeviceSize)) {
+	if((size == 0) || (size % BlockSizeErase != 0) || (size > DeviceSize) || (address > DeviceSize - size)) {
 		return false;
 	}
 
@@ -124,7 +124,7 @@ template <typename SpiBlockDevice, uint8_t DieCount>
 bool
 modm::BdSpiStackFlash<SpiBlockDevice, DieCount>::write(const uint8_t* buffer, bd_address_t address, bd_size_t size)
 {
-	if((size == 0) || (size % BlockSizeErase != 0) || (size % BlockSizeWrite != 0) || (address + size > DeviceSize)) {
+	if((size == 0) || (size % BlockSizeErase != 0) || (size % BlockSizeWrite != 0) || (size > DeviceSize) || (address > DeviceSize - size)) {
 		return false;
 	}
 

@@ -52,7 +52,7 @@ template <class Filename, size_t DeviceSize>
 bool
 modm::BdFile<Filename, DeviceSize>::read(uint8_t* buffer, bd_address_t address, bd_size_t size)
 {
-	if((size == 0) || (size % BlockSizeRead != 0) || (address + size > DeviceSize)) {
+	if((size == 0) || (size % BlockSizeRead != 0) || (size > DeviceSize) || (address > DeviceSize - size)) {
 		return false;
 	}
 
@@ -68,7 +68,7 @@ template <class Filename, size_t DeviceSize>
 bool
 modm::BdFile<Filename, DeviceSize>::program(const uint8_t* buffer, bd_address_t address, bd_size_t size)
 {
-	if((size == 0) || (size % BlockSizeWrite != 0) || (address + size > DeviceSize)) {
+	if((size == 0) || (size % BlockSizeWrite != 0) || (size > DeviceSize) || (address > DeviceSize - size)) {
 		return false;
 	}
 
@@ -84,7 +84,7 @@ template <class Filename, size_t DeviceSize>
 bool
 modm::BdFile<Filename, DeviceSize>::erase(bd_address_t address, bd_size_t size)
 {
-	if((size == 0) || (size % BlockSizeErase != 0) || (address + size > DeviceSize)) {
+	if((size == 0) || (size % BlockSizeErase != 0) || (size > DeviceSize) || (address > DeviceSize - size)) {
 		return false;
 	}
 
@@ -99,7 +99,7 @@ template <class Filename, size_t DeviceSize>
 bool
 modm::BdFile<Filename, DeviceSize>::write(const uint8_t* buffer, bd_address_t address, bd_size_t size)
 {
-	if((size == 0) || (size % BlockSizeErase != 0) || (size % BlockSizeWrite != 0) || (address + size > DeviceSize)) {
+	if((size == 0) || (size % BlockSizeErase != 0) || (size % BlockSizeWrite != 0) || (size > DeviceSize) || (address > DeviceSize - size)) {
 		return false;
 	}
 

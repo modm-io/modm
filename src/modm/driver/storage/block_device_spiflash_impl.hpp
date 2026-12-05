@@ -71,7 +71,7 @@ bool
 modm::BdSpiFlash<Spi, Cs, flashSize>::read(uint8_t* buffer, bd_address_t address, bd_size_t size)
 {
 	std::lock_guard lock{mutex};
-	if((size == 0) || (size % BlockSizeRead != 0) || (address + size > flashSize)) {
+	if((size == 0) || (size % BlockSizeRead != 0) || (size > flashSize) || (address > flashSize - size)) {
 		return false;
 	}
 
@@ -87,7 +87,7 @@ bool
 modm::BdSpiFlash<Spi, Cs, flashSize>::program(const uint8_t* buffer, bd_address_t address, bd_size_t size)
 {
 	std::lock_guard lock{mutex};
-	if((size == 0) || (size % BlockSizeWrite != 0) || (address + size > flashSize)) {
+	if((size == 0) || (size % BlockSizeWrite != 0) || (size > flashSize) || (address > flashSize - size)) {
 		return false;
 	}
 
@@ -111,12 +111,13 @@ bool
 modm::BdSpiFlash<Spi, Cs, flashSize>::erase(bd_address_t address, bd_size_t size)
 {
 	std::lock_guard lock{mutex};
-	if((size == 0) || (size % BlockSizeErase != 0) || (address + size > flashSize)) {
+	if((size == 0) || (size % BlockSizeErase != 0) || (address % BlockSizeErase != 0) || (size > flashSize) || (address > flashSize - size)) {
 		return false;
 	}
 
 	if (address == 0 && size == flashSize) {
 		waitWhileBusy();
+		spiOperation(Instruction::WE);
 		spiOperation(Instruction::CE);
 	} else {
 		index = 0;
@@ -137,7 +138,7 @@ template <typename Spi, typename Cs, uint32_t flashSize>
 bool
 modm::BdSpiFlash<Spi, Cs, flashSize>::write(const uint8_t* buffer, bd_address_t address, bd_size_t size)
 {
-	if((size == 0) || (size % BlockSizeErase != 0) || (size % BlockSizeWrite != 0) || (address + size > flashSize)) {
+	if((size == 0) || (size % BlockSizeErase != 0) || (size % BlockSizeWrite != 0) || (size > flashSize) || (address > flashSize - size)) {
 		return false;
 	}
 

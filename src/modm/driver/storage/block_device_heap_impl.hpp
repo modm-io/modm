@@ -49,7 +49,7 @@ template <size_t DeviceSize, bool externalMemory>
 bool
 modm::BdHeap<DeviceSize, externalMemory>::read(uint8_t* buffer, bd_address_t address, bd_size_t size)
 {
-	if((size == 0) || (size % BlockSizeRead != 0) || (address + size > DeviceSize)) {
+	if((size == 0) || (size % BlockSizeRead != 0) || (size > DeviceSize) || (address > DeviceSize - size)) {
 		return false;
 	}
 
@@ -64,7 +64,7 @@ template <size_t DeviceSize, bool externalMemory>
 bool
 modm::BdHeap<DeviceSize, externalMemory>::program(const uint8_t* buffer, bd_address_t address, bd_size_t size)
 {
-	if((size == 0) || (size % BlockSizeWrite != 0) || (address + size > DeviceSize)) {
+	if((size == 0) || (size % BlockSizeWrite != 0) || (size > DeviceSize) || (address > DeviceSize - size)) {
 		return false;
 	}
 
@@ -79,7 +79,7 @@ template <size_t DeviceSize, bool externalMemory>
 bool
 modm::BdHeap<DeviceSize, externalMemory>::erase(bd_address_t address, bd_size_t size)
 {
-	if((size == 0) || (size % BlockSizeErase != 0) || (address + size > DeviceSize)) {
+	if((size == 0) || (size % BlockSizeErase != 0) || (size > DeviceSize) || (address > DeviceSize - size)) {
 		return false;
 	}
 
@@ -93,7 +93,7 @@ template <size_t DeviceSize, bool externalMemory>
 bool
 modm::BdHeap<DeviceSize, externalMemory>::write(const uint8_t* buffer, bd_address_t address, bd_size_t size)
 {
-	if((size == 0) || (size % BlockSizeErase != 0) || (size % BlockSizeWrite != 0) || (address + size > DeviceSize)) {
+	if((size == 0) || (size % BlockSizeErase != 0) || (size % BlockSizeWrite != 0) || (size > DeviceSize) || (address > DeviceSize - size)) {
 		return false;
 	}
 
