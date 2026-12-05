@@ -98,7 +98,7 @@ PwmBase::ChannelMode::tcTriggerSource() const
 constexpr PwmBase::ChannelMode
 PwmBase::ChannelMode::setDeadTimeGeneration(DeadTimeGeneration deadTime)
 {
-	value = (value & ~uint32_t(TcTriggerSource::Mask)) | uint32_t(deadTime);
+	value = (value & ~uint32_t(DeadTimeGeneration::Mask)) | uint32_t(deadTime);
 	return *this;
 }
 

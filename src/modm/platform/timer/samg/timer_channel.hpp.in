@@ -305,9 +305,9 @@ public:
 	static inline Interrupt_t getInterruptFlags()
 	{
 %% if target.family == "g5x"
-		return static_cast<Interrupt_t>({{ ch }}.TC_SR & 0x3f);
+		return static_cast<Interrupt_t>({{ ch }}.TC_SR & 0x3ff);
 %% else
-		return static_cast<Interrupt_t>({{ ch }}.TC_SR & 0xf);
+		return static_cast<Interrupt_t>({{ ch }}.TC_SR & 0xff);
 %% endif
 	}
 
