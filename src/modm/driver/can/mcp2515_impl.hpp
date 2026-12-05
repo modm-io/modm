@@ -16,6 +16,7 @@
 #ifndef MODM_MCP2515_HPP
 	#error	"Don't include this file directly, use 'mcp2515.hpp' instead!"
 #endif
+#include <algorithm>
 #include <cstring>
 
 // ----------------------------------------------------------------------------
@@ -93,7 +94,7 @@ modm::Mcp2515<SpiMaster, Cs, Int, TxBufferSize, RxBufferSize>::setFilter(const u
 		filter += length;
 
 		Cs::reset();
-		SpiMaster::transfer(buffer, nullptr, length);
+		SpiMaster::transfer(buffer, nullptr, length + 2);
 		Cs::set();
 
 		modm::this_fiber::sleep_for(1us);
@@ -159,7 +160,7 @@ modm::Mcp2515<SpiMaster, Cs, Int, TxBufferSize, RxBufferSize>::readMessage(can::
 	{
 		message.identifier =
 			(uint32_t(buffer[1]) << 21) |
-			(uint32_t(buffer[2] & 0x1C) << 13) | (uint32_t(buffer[2] & 0x03) << 16) |
+			(uint32_t(buffer[2] & 0xE0) << 13) | (uint32_t(buffer[2] & 0x03) << 16) |
 			(buffer[3] << 8) |
 			buffer[4];
 	}
@@ -168,7 +169,7 @@ modm::Mcp2515<SpiMaster, Cs, Int, TxBufferSize, RxBufferSize>::readMessage(can::
 		message.identifier = (buffer[1] << 11) | (buffer[2] >> 5);
 	}
 
-	message.length = buffer[5] & 0x0F;
+	message.length = std::min<uint8_t>(buffer[5] & 0x0F, 8);
 	std::memcpy(message.data, buffer + 6, message.length);
 
 	// RX0IF or RX1IF respectivly were already cleared automatically by rising CS.
@@ -250,9 +251,10 @@ modm::Mcp2515<SpiMaster, Cs, Int, TxBufferSize, RxBufferSize>::writeMessage(cons
 		// 0 2 4 => 1 2 4
 		SpiMaster::transfer(RTS | (address ? address : 1));
 		if (this->releaseMaster()) Cs::set();
+		return true;
 	}
 
-	return true;
+	return false;
 }
 
 // ----------------------------------------------------------------------------
