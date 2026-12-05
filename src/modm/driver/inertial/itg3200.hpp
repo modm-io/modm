@@ -208,7 +208,7 @@ public:
 
 	bool inline
 	setLowPassFilter(LowPassFilter filter)
-	{ return updateFilter(filter, Filter::DLPF_CFG_Mask); }
+	{ return updateFilter(LowPassFilter_t(filter), Filter::DLPF_CFG_Mask); }
 
 	bool inline
 	setSampleRateDivider(uint8_t divider);

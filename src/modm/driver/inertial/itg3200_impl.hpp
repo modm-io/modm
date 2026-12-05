@@ -70,8 +70,10 @@ bool
 modm::Itg3200<I2cMaster>::updateRegister(uint8_t index, uint8_t setMask, uint8_t clearMask)
 {
 	rawBuffer[index] = (rawBuffer[index] & ~clearMask) | setMask;
+	const Register reg = (index == 0) ? Register::DLPF_FS :
+						 (index == 1) ? Register::INT_CFG : Register::PWR_MGM;
 
-	return write(Register(index), rawBuffer[index]);
+	return write(reg, rawBuffer[index]);
 }
 
 // MARK: write multilength register
