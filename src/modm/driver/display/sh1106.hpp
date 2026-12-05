@@ -48,8 +48,6 @@ protected:
 			modm::this_fiber::poll([&]{ return this->transaction.configureDisplayWrite((uint8_t*)&this->buffer[page], 128); });
 			this->transaction_success &= this->runTransaction();
 		};
-
-		return this->transaction_success;
 	}
 
 	void

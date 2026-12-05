@@ -68,6 +68,9 @@ namespace modm
 	class SiemensS75Portrait :
 		public SiemensS75Common<MEMORY, RESET, 136, 176, modm::Orientation::Portrait>
 	{
+	public:
+		explicit constexpr SiemensS75Portrait(MEMORY& interface) :
+		SiemensS75Common<MEMORY, RESET, 136, 176, modm::Orientation::Portrait>(interface) { }
 	};
 
 	/// @ingroup modm_driver_siemens_s75
@@ -75,6 +78,9 @@ namespace modm
 	class SiemensS75PortraitUpsideDown:
 		public SiemensS75Common<MEMORY, RESET, 136, 176, modm::Orientation::PortraitUpsideDown>
 	{
+	public:
+		explicit constexpr SiemensS75PortraitUpsideDown(MEMORY& interface) :
+		SiemensS75Common<MEMORY, RESET, 136, 176, modm::Orientation::PortraitUpsideDown>(interface) { }
 	};
 
 	/**
