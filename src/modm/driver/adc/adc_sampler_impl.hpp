@@ -31,7 +31,7 @@ uint8_t
 modm::AdcSampler<AdcInterrupt,Channels,Oversamples>::index(0);
 
 template < class AdcInterrupt, uint8_t Channels, uint32_t Oversamples >
-bool
+volatile bool
 modm::AdcSampler<AdcInterrupt,Channels,Oversamples>::newData(false);
 
 // ----------------------------------------------------------------------------

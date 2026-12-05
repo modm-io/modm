@@ -98,7 +98,7 @@ private:
 
 	static SampleType samples;
 	static uint8_t index;
-	static bool newData;
+	static volatile bool newData;
 };
 
 }	// namespace modm

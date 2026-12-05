@@ -222,6 +222,10 @@ modm::LogicAnalyzer::stop()
 
 	TIMER->CR1 = 0;
 	TIMER->DIER = 0;
+	// Disabling a DMA stream sets its TC flag, so latch the wrap before the stop
+	bool wrapped[MaxPorts]{};
+	for (uint8_t channel = 0; channel < modm_logic_analyzer.ports; channel++)
+		wrapped[channel] = transferComplete(channel);
 %% for entry in ch
 	LogicDma{{ loop.index0 }}::stop();
 %% endfor
@@ -234,7 +238,7 @@ modm::LogicAnalyzer::stop()
 	{
 		const uint32_t left = remaining(channel);
 		const uint32_t written = (left <= Samples) ? (Samples - left) : 0;
-		if (circular and transferComplete(channel))
+		if (circular and wrapped[channel])
 		{
 			modm_logic_analyzer.count[channel] = Samples;
 			modm_logic_analyzer.head[channel] = written % Samples;
