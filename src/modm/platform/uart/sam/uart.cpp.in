@@ -34,7 +34,6 @@ MODM_ISR({{ peripheral | upper }}{{ id }})
 	using namespace modm::platform;
 	if({{ name }}::isReceiveReady()) {
 		uint8_t data = (uint8_t){{ name }}::Regs()->{{ prefix }}_RHR;
-		{{ name }}::read(data);
 		rxBuffer.push(data);
 	}
 

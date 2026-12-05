@@ -107,7 +107,7 @@ public:
 %% endif
 			);
 
-		Regs()->{{ prefix }}_BRGR = result.index;
+		Regs()->{{ prefix }}_BRGR = result.index + 1;
 
 %% if type == "usart"
 		// Use 8x oversampling (this affects baud rate generation)
