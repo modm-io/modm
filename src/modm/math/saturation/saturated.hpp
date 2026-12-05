@@ -17,6 +17,7 @@
 #include <cstdlib>
 #include <limits>
 #include <type_traits>
+#include <utility>
 
 #include <modm/math/utils/arithmetic_traits.hpp>
 #include <modm/math/utils/integer_traits.hpp>
@@ -180,60 +181,22 @@ public:
 	}
 
 	template<typename U>
-	requires std::unsigned_integral<std::remove_reference_t<U>>
+	requires std::integral<std::remove_reference_t<U>>
 	constexpr Saturated&
 	operator*=(const Saturated<U>& other)
 	{
-		if (__builtin_mul_overflow(value, other.value, &value))
-			value = max;
-
-		return *this;
-	}
-
-	template<typename U>
-	requires std::signed_integral<std::remove_reference_t<U>>
-	constexpr Saturated&
-	operator*=(const Saturated<U>& other)
-	{
-		if (other.value < 0) {
-			if (__builtin_mul_overflow(value, -other.value, &value))
-				value = max;
-			value = -value;
-		} else {
-			if (__builtin_mul_overflow(value, other.value, &value))
-				value = max;
-		}
-
+		value = mul(value, other.value);
 		return *this;
 	}
 
 	// OPTIMIZE By whatever reason, for operator*= the compiler doesn't implicitly construct Saturated types.
 	// Overload plain types for now:
 	template<typename U>
-	requires std::unsigned_integral<std::remove_reference_t<U>>
+	requires std::integral<std::remove_reference_t<U>>
 	constexpr Saturated&
 	operator*=(const U& v)
 	{
-		if (__builtin_mul_overflow(value, v, &value))
-			value = max;
-
-		return *this;
-	}
-
-	template<typename U>
-	requires std::signed_integral<std::remove_reference_t<U>>
-	constexpr Saturated&
-	operator*=(const U& v)
-	{
-		if (v < 0) {
-			if (__builtin_mul_overflow(value, -v, &value))
-				value = max;
-			value = -value;
-		} else {
-			if (__builtin_mul_overflow(value, v, &value))
-				value = max;
-		}
-
+		value = mul(value, v);
 		return *this;
 	}
 
@@ -303,12 +266,7 @@ public:
 	constexpr TP
 	operator*(const Saturated<T>& other)
 	{
-		Saturated<TP> tmp;
-
-		if (__builtin_mul_overflow(value, other.value, &tmp.value))
-			tmp.value = max;
-
-		return tmp.value;
+		return mul(value, other.value);
 	}
 
 	constexpr TS
@@ -325,6 +283,18 @@ public:
 	template<typename U>
 	requires std::integral<std::remove_reference_t<U>>
 	friend class Saturated;
+
+private:
+	// saturates to the sign of the exact product
+	template<typename U>
+	static constexpr TP
+	mul(TP a, U b)
+	{
+		TP result;
+		if (__builtin_mul_overflow(a, b, &result))
+			result = (std::cmp_less(a, 0) != std::cmp_less(b, 0)) ? min : max;
+		return result;
+	}
 };
 
 }  // namespace modm

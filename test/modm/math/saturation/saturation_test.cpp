@@ -77,6 +77,31 @@ SaturationTest::testSigned8bit()
 	x = y;
 	x.absolute();
 	TEST_ASSERT_EQUALS(x.getValue(), 100);
+
+	// multiplication saturates to the sign of the product
+	x = -100;
+	x *= modm::Saturated<int8_t>(2);
+	TEST_ASSERT_EQUALS(x.getValue(), -128);
+
+	x = -50;
+	x *= modm::Saturated<int8_t>(-3);
+	TEST_ASSERT_EQUALS(x.getValue(), 127);
+
+	x = -100;
+	x *= 2;
+	TEST_ASSERT_EQUALS(x.getValue(), -128);
+
+	x = -128;
+	x *= -1;
+	TEST_ASSERT_EQUALS(x.getValue(), 127);
+
+	x = -5;
+	x *= -3;
+	TEST_ASSERT_EQUALS(x.getValue(), 15);
+
+	x = -100;
+	y = 2;
+	TEST_ASSERT_EQUALS(x * y, -128);
 }
 
 void
@@ -138,6 +163,15 @@ SaturationTest::testUnsigned8bit()
 	x = 200;
 	x.absolute();
 	TEST_ASSERT_EQUALS(x.getValue(), 200U);
+
+	// a negative product saturates to zero
+	x = 10;
+	x *= modm::Saturated<int8_t>(-2);
+	TEST_ASSERT_EQUALS(x.getValue(), 0U);
+
+	x = 10;
+	x *= -2;
+	TEST_ASSERT_EQUALS(x.getValue(), 0U);
 }
 
 void

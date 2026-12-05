@@ -51,8 +51,8 @@ modm::interpolation::Linear<T, Accessor>::interpolate(const InputType& value) co
 			OutputType x2_out = current.second;
 
 			InputType a = value - x1_in;		// >0
-			WideType b = static_cast<OutputSignedType>(x2_out) -
-						 static_cast<OutputSignedType>(x1_out);
+			WideType b = static_cast<WideType>(x2_out) -
+						 static_cast<WideType>(x1_out);
 			InputType c = x2_in - x1_in;		// >0
 
 			return static_cast<OutputType>(((a * b) / c) + x1_out);

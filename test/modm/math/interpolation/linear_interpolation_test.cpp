@@ -40,6 +40,16 @@ LinearInterpolationTest::testInterpolationRam()
 	TEST_ASSERT_EQUALS(value.interpolate( 30), 24U);
 	TEST_ASSERT_EQUALS(value.interpolate( 50), 10U);
 	TEST_ASSERT_EQUALS(value.interpolate(150),  0U);
+
+	// unsigned output values above the signed range
+	std::pair<uint8_t, uint8_t> points8[2] = {{0, 100}, {10, 200}};
+	modm::interpolation::Linear<std::pair<uint8_t, uint8_t>> value8(points8, 2);
+	TEST_ASSERT_EQUALS(value8.interpolate(5), 150U);
+
+	Point points16[2] = {{0, 1000}, {100, 60000}};
+	modm::interpolation::Linear<Point> value16(points16, 2);
+	TEST_ASSERT_EQUALS(value16.interpolate(50), 30500U);
+	TEST_ASSERT_EQUALS(value16.interpolate(99), 59410U);
 }
 
 typedef std::pair<uint8_t, int16_t> MyPair;
