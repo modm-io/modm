@@ -12,7 +12,6 @@
 #pragma once
 
 #include <stdint.h>
-#include <cstdlib>
 
 namespace modm
 {
@@ -24,7 +23,7 @@ constexpr uint32_t
 fromBcd(uint32_t bcd)
 {
 	uint32_t decimal = 0;
-	for (uint16_t multiplier = 1; bcd; multiplier *= 10)
+	for (uint32_t multiplier = 1; bcd; multiplier *= 10)
 	{
 		decimal += (bcd & 0b1111) * multiplier;
 		bcd >>= 4;
@@ -32,15 +31,16 @@ fromBcd(uint32_t bcd)
 	return decimal;
 }
 
+/// Converts a decimal value to BCD.
+/// Only the lowest 8 digits fit into the result, higher digits are dropped.
 constexpr uint32_t
 toBcd(uint32_t decimal)
 {
 	uint32_t bcd = 0;
-	for (uint16_t shift = 0; decimal; shift += 4)
+	for (uint32_t shift = 0; decimal and shift < 32; shift += 4)
 	{
-		const auto dv = std::div(decimal, 10l);
-		bcd |= dv.rem << shift;
-		decimal = dv.quot;
+		bcd |= (decimal % 10) << shift;
+		decimal /= 10;
 	}
 	return bcd;
 }

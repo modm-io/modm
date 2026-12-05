@@ -25,6 +25,8 @@ BcdTest::testFromBcd()
 	TEST_ASSERT_EQUALS(modm::fromBcd(0x07), 0x07U);
 	TEST_ASSERT_EQUALS(modm::fromBcd(0x08), 0x08U);
 	TEST_ASSERT_EQUALS(modm::fromBcd(0x09), 0x09U);
+	TEST_ASSERT_EQUALS(modm::fromBcd(0x123456), 123456U);
+	TEST_ASSERT_EQUALS(modm::fromBcd(0x99999999), 99999999U);
 }
 
 void
@@ -39,4 +41,11 @@ BcdTest::testToBcd()
 	TEST_ASSERT_EQUALS(modm::toBcd(0x07), 0x07U);
 	TEST_ASSERT_EQUALS(modm::toBcd(0x08), 0x08U);
 	TEST_ASSERT_EQUALS(modm::toBcd(0x09), 0x09U);
+	TEST_ASSERT_EQUALS(modm::toBcd(0), 0U);
+	TEST_ASSERT_EQUALS(modm::toBcd(59), 0x59U);
+	TEST_ASSERT_EQUALS(modm::toBcd(99999999), 0x99999999U);
+	// only 8 digits fit, the 9th one is dropped
+	TEST_ASSERT_EQUALS(modm::toBcd(123456789), 0x23456789U);
+
+	static_assert(modm::toBcd(12) == 0x12u);
 }
