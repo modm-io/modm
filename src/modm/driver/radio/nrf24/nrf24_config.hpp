@@ -156,7 +156,7 @@ public:
 	static AddressWidth
 	getAddressWidth()
 	{ return static_cast<AddressWidth>(
-		            Nrf24Register::SetupAw::AW &
+		            uint8_t(Nrf24Register::SetupAw::AW) &
 		            Nrf24Phy::readRegister(NrfRegister::SETUP_AW)); }
 
 	static void

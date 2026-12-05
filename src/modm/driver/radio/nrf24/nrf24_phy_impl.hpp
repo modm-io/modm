@@ -351,10 +351,10 @@ modm::Nrf24Phy<Spi, Csn, Ce>::dumpRegisters()
 	                      (uint8_t)(addr >> 32), (uint8_t)(addr >> 24),
 	                      (uint8_t)(addr >> 16), (uint8_t)(addr >> 8),
 	                      (uint8_t)(addr >> 0));
-	MODM_LOG_DEBUG.printf("RX_ADDR_P2      0x%02x\n", getRxAddress(Pipe::PIPE_2));
-	MODM_LOG_DEBUG.printf("RX_ADDR_P3      0x%02x\n", getRxAddress(Pipe::PIPE_3));
-	MODM_LOG_DEBUG.printf("RX_ADDR_P4      0x%02x\n", getRxAddress(Pipe::PIPE_4));
-	MODM_LOG_DEBUG.printf("RX_ADDR_P5      0x%02x\n", getRxAddress(Pipe::PIPE_5));
+	MODM_LOG_DEBUG.printf("RX_ADDR_P2      0x%02x\n", uint8_t(getRxAddress(Pipe::PIPE_2)));
+	MODM_LOG_DEBUG.printf("RX_ADDR_P3      0x%02x\n", uint8_t(getRxAddress(Pipe::PIPE_3)));
+	MODM_LOG_DEBUG.printf("RX_ADDR_P4      0x%02x\n", uint8_t(getRxAddress(Pipe::PIPE_4)));
+	MODM_LOG_DEBUG.printf("RX_ADDR_P5      0x%02x\n", uint8_t(getRxAddress(Pipe::PIPE_5)));
 	addr = getTxAddress();
 	MODM_LOG_DEBUG.printf("TX_ADDR         0x%02x %02x %02x %02x %02x\n",
 	                      (uint8_t)(addr >> 32), (uint8_t)(addr >> 24),
