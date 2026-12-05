@@ -304,9 +304,9 @@ public:
 	Data& getData() { return data; }
 	Status1_t getStatus1() { return Status1(rb(Register::Status1)); }
 	uint8_t getOutputDataRate() { return rb(Register::ODR); }
-	Control0_t getControl0() { return rb(Register::InternalControl0); }
-	Control1_t getControl1() { return rb(Register::InternalControl1); }
-	Control2_t getControl2() { return rb(Register::InternalControl2); }
+	Control0_t getControl0() { return Control0_t(rb(Register::InternalControl0)); }
+	Control1_t getControl1() { return Control1_t(rb(Register::InternalControl1)); }
+	Control2_t getControl2() { return Control2_t(rb(Register::InternalControl2)); }
 
 public:
 	bool

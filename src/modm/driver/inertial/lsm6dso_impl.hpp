@@ -65,7 +65,7 @@ Lsm6dso<Transport>::setOutputDataRate()
 	modm::PeripheralDriver::assertBaudrateInTolerance<std::lround(actualOutputDataRate.first * 100), outputDataRate * 100, tolerance>();
 
 	// Set linear and angular ODR
-	if (! this->read(i(Register::CTRL1_XL), buffer, 2))
+	if (! this->read(i(Register::CTRL1_XL), buffer.data(), 2))
 	{
 		return false;
 	}
@@ -84,7 +84,7 @@ template<class Transport>
 bool
 Lsm6dso<Transport>::setRange(LinearRange lr, AngularRange ar)
 {
-	if (! this->read(i(Register::CTRL1_XL), buffer, 2))
+	if (! this->read(i(Register::CTRL1_XL), buffer.data(), 2))
 	{
 		return false;
 	}

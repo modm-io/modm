@@ -369,13 +369,13 @@ public:
 	bool inline
 	updateClickConfiguration(ClickConfig_t setMask, ClickConfig_t clearMask)
 	{
-		return updateRegister(i(Register::ClickCfg), setMask, clearMask);
+		return updateRegister(i(Register::ClickCfg), setMask.value, clearMask.value);
 	}
 
 	bool inline
 	readClickSource(ClickSource_t &source)
 	{
-		return this->read(i(Register::ClickSrc), source);
+		return this->read(i(Register::ClickSrc), source.value);
 	}
 
 	bool inline
