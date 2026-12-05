@@ -116,6 +116,16 @@ ErrorResponse(T error)
 	return res;
 }
 
+/// @cond
+inline Response
+SystemError(Error error)
+{
+	Response res(error);
+	res.msg.setType(Type::Error);
+	return res;
+}
+/// @endcond
+
 struct Action
 {
 	template <typename A, typename F = get_callable_signature_t<std::remove_cvref_t<A>>>
@@ -135,7 +145,7 @@ protected:
 		return [](const Message &msg, Storage *cb) -> Message {
 			if (msg.length() == 0)
 				return (*any_cast<function<Response()>>(cb))().msg;
-			return Response(Error::WrongArgumentSize).msg;
+			return SystemError(Error::WrongArgumentSize).msg;
 		};
 	}
 
@@ -146,9 +156,9 @@ protected:
 		{
 			const T* arg = msg.get<T>();
 			if (arg == nullptr)
-				return Response(Error::ResponseAllocationFailed).msg;
+				return SystemError(Error::ResponseAllocationFailed).msg;
 			if (msg.length() < sizeof(T))
-				return Response(Error::WrongArgumentSize).msg;
+				return SystemError(Error::WrongArgumentSize).msg;
 			return (*any_cast<function<Response(const T&)>>(cb))(*arg).msg;
 		};
 	}
@@ -159,7 +169,7 @@ protected:
 		{
 			const uint8_t* arg = msg.get<uint8_t>();
 			if (arg == nullptr)
-				return Response(Error::ResponseAllocationFailed).msg;
+				return SystemError(Error::ResponseAllocationFailed).msg;
 			return (*any_cast<function<Response(const uint8_t*, size_t)>>(cb))(arg, msg.length()).msg;
 		};
 	}
@@ -172,7 +182,7 @@ protected:
 				(*any_cast<function<void()>>(cb))();
 				return Response().msg;
 			}
-			return Response(Error::WrongArgumentSize).msg;
+			return SystemError(Error::WrongArgumentSize).msg;
 		};
 	}
 
@@ -183,9 +193,9 @@ protected:
 		{
 			const T* arg = msg.get<T>();
 			if (arg == nullptr)
-				return Response(Error::ResponseAllocationFailed).msg;
+				return SystemError(Error::ResponseAllocationFailed).msg;
 			if (msg.length() < sizeof(T))
-				return Response(Error::WrongArgumentSize).msg;
+				return SystemError(Error::WrongArgumentSize).msg;
 			(*any_cast<function<void(const T&)>>(cb))(*arg);
 			return Response().msg;
 		};
@@ -197,7 +207,7 @@ protected:
 		{
 			const uint8_t* arg = msg.get<uint8_t>();
 			if (arg == nullptr)
-				return Response(Error::ResponseAllocationFailed).msg;
+				return SystemError(Error::ResponseAllocationFailed).msg;
 			(*any_cast<function<void(const uint8_t*, size_t)>>(cb))(arg, msg.length());
 			return Response().msg;
 		};

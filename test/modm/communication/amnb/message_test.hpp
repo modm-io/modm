@@ -26,4 +26,7 @@ public:
 
 	void
 	testSerialize();
+
+	void
+	testActionError();
 };

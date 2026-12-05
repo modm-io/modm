@@ -39,6 +39,7 @@ public:
 	using Message::isDataValid;
 	using Message::setValid;
 	using Message::allocate;
+	using Message::dataLength;
 	using Message::self;
 
 	Header& getHeader() { return header; }
@@ -143,6 +144,18 @@ AmnbMessageTest::testAllocator()
 		// type too large
 		TEST_ASSERT_TRUE(msg.get<uint32_t[11]>() == nullptr);
 	}
+	{
+		AmnbTestMessage msg(300);
+		TEST_ASSERT_EQUALS(msg.dataLength(), 300u);
+	}
+	{
+		// the CRC must cover all data of a 256 byte message
+		AmnbTestMessage msg(256);
+		msg.setValid();
+		TEST_ASSERT_TRUE(msg.isDataValid());
+		msg.get()[255] ^= 1;
+		TEST_ASSERT_FALSE(msg.isDataValid());
+	}
 }
 
 void
@@ -224,6 +237,15 @@ AmnbMessageTest::testLifetime()
 		TEST_ASSERT_EQUALS(*msg.get(), 0x50);
 		TEST_ASSERT_EQUALS(*(msg.getStorage().large.data), 1);
 	}
+	{
+		AmnbTestMessage msg(40);
+		*msg.get() = 0x40;
+		const AmnbTestMessage &self = msg;
+		msg = self;
+		TEST_ASSERT_TRUE(msg.getStorage().large.data != nullptr);
+		TEST_ASSERT_EQUALS(*(msg.getStorage().large.data), 1);
+		TEST_ASSERT_EQUALS(*msg.get(), 0x40);
+	}
 }
 
 
@@ -278,4 +300,29 @@ AmnbMessageTest::testSerialize()
 		TEST_ASSERT_EQUALS_ARRAY(msg.self(), raw, sizeof(raw));
 	}
 	//*/
+}
+
+struct AmnbTestAction : public Action
+{
+	using Action::Action;
+	using Action::call;
+};
+
+void
+AmnbMessageTest::testActionError()
+{
+	AmnbTestAction action{1, [] {}};
+	{
+		const Message msg = action.call(Message(8, 1, Type::Request));
+		TEST_ASSERT_EQUALS(msg.type(), Type::Response);
+		TEST_ASSERT_EQUALS(msg.length(), 0u);
+	}
+	{
+		// an argument for an action without arguments is a system error
+		Message request(8, 1, 4, Type::Request);
+		const Message msg = action.call(request);
+		TEST_ASSERT_EQUALS(msg.type(), Type::Error);
+		TEST_ASSERT_TRUE(msg.get<Error>() != nullptr);
+		TEST_ASSERT_EQUALS(*msg.get<Error>(), Error::WrongArgumentSize);
+	}
 }

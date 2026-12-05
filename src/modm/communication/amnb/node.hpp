@@ -105,7 +105,7 @@ public:
 			request_msg = Message(from, command, length, Type::Request);
 			uint8_t* arg = request_msg.get<uint8_t>();
 			if (arg == nullptr) {
-				request_msg = Response(Error::RequestAllocationFailed).msg;
+				request_msg = SystemError(Error::RequestAllocationFailed).msg;
 				return request_msg;
 			}
 			std::memcpy(arg, data, length);
@@ -164,7 +164,7 @@ protected:
 	{
 		is_sending = true;
 		msg.setValid();
-		tx_counter = std::min(MIN_TX_TRIES, uint8_t(msg.command() >> (8 - PRIORITY_BITS)));
+		tx_counter = std::clamp(uint8_t(msg.command() >> (8 - PRIORITY_BITS)), uint8_t(1), MIN_TX_TRIES);
 		while(1)
 		{
 			while (interface.isMediumBusy())

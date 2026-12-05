@@ -50,6 +50,7 @@ public:
 
 	inline Message& operator=(const Message& m)
 	{
+		if (this == &m) return *this;
 		deallocate();
 		header = m.header;
 		if (isLarge()) {
@@ -175,7 +176,7 @@ protected:
 		return SMALL_HEADER_SIZE + std::min(smallLength(), SMALL_LENGTH);
 	}
 
-	inline uint8_t dataLength() const
+	inline uint16_t dataLength() const
 	{
 		return isLarge() ? storage.large.length : 0;
 	}

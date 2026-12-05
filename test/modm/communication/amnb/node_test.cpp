@@ -179,7 +179,7 @@ AmnbNodeTest::testAction()
 	{
 		node.update_transmit(); node.update_receive(); node.update_transmit(); node.update_receive();
 		TEST_ASSERT_EQUALS(trig, 0);
-		const uint8_t raw[] = {0x7E, 0x7E, 237, 8, 1, 97, 2};
+		const uint8_t raw[] = {0x7E, 0x7E, 167, 8, 1, 129, 2};
 		TEST_ASSERT_EQUALS(SharedMedium::transmitted.size(), sizeof(raw));
 		TEST_ASSERT_EQUALS_ARRAY(SharedMedium::transmitted, raw, sizeof(raw));
 	}
