@@ -154,7 +154,7 @@ modm::Mcp23x17<Transport>::writePort(uint16_t data)
 	// output is 0, input is 1
 	// set output latches locally, but only those that are output
 	// clear all outputs
-	memory.outputLatch.clear(~memory.direction);
+	memory.outputLatch.reset(~memory.direction);
 	// set masked output values
 	memory.outputLatch.set(Pins(data) & ~memory.direction);
 

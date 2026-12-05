@@ -60,7 +60,7 @@ protected:
 	read(uint8_t reg, uint8_t *buffer, uint8_t length);
 
 private:
-	uint8_t buffer[2];
+	uint8_t buffer[3];
 };
 
 /**

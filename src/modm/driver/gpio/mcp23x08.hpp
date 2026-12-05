@@ -166,7 +166,7 @@ public:
 
 	bool inline
 	readAllInput()
-	{ return Transport::read(i(Register::INTF), buffer + 7, 8); }
+	{ return Transport::read(i(Register::INTF), buffer + 7, 4); }
 
 public:
 	bool
