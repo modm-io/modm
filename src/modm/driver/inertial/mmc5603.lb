@@ -35,6 +35,7 @@ and with an operating temperature range from -40°C to +85°C.
 
 def prepare(module, options):
     module.depends(
+        ":architecture:fiber",
         ":architecture:i2c.device",
         ":architecture:register",
         ":math:utils")
