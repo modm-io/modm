@@ -87,7 +87,7 @@ struct SystemClock
 	static constexpr uint32_t Usart1 = Apb2;
 
 	// Peripherals on APB3
-	static constexpr uint32_t LpUart1 = Apb3;
+	static constexpr uint32_t Lpuart1 = Apb3;
 	static constexpr uint32_t LpTimer1 = Apb3;
 
 	// Timer clocks are fixed to HCLK, independent of the APB prescalers (RM0514 11.5.14, RM0522 9.4.14)
