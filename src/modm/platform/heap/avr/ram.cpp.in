@@ -80,7 +80,8 @@ void *
 allocateMemory(std::size_t requestedSize)
 {
 	if (!modm_assert_continue_fail_debug(
-			(requestedSize > 0 && requestedSize <= MAX_BLOCK_PARTS * BLOCK_SIZE),
+			// the 2 management bytes must fit into MAX_BLOCK_PARTS slots too
+			(requestedSize > 0 && requestedSize <= MAX_BLOCK_PARTS * BLOCK_SIZE - 2),
 			 "malloc", "No memory left in heap!", requestedSize))
 		return 0;
 
@@ -179,24 +180,18 @@ freeMemory(void *ptr)
 		freeSlots += -slots;
 	}
 
-	// write the markers
-	if (freeSlots > MAX_BLOCK_PARTS)
-	{
-		// memory area is to big, split it in two parts
-		*p = -MAX_BLOCK_PARTS;
-		*(p + MAX_BLOCK_PARTS * BLOCK_SIZE - 1) = -MAX_BLOCK_PARTS;
-
-		*(p + MAX_BLOCK_PARTS * BLOCK_SIZE) = -(freeSlots - MAX_BLOCK_PARTS);
-		*(p + freeSlots * BLOCK_SIZE - 1) = -(freeSlots - MAX_BLOCK_PARTS);
-	}
-	else
-	{
-		*p = -freeSlots;
-		*(p + freeSlots * BLOCK_SIZE - 1) = -freeSlots;
-	}
-
 	if (p < freeHint) {
 		freeHint = p;
+	}
+
+	// write the markers, split areas that are too big for one marker
+	while (freeSlots)
+	{
+		const uint8_t slots = (freeSlots > MAX_BLOCK_PARTS) ? MAX_BLOCK_PARTS : freeSlots;
+		*p = -slots;
+		*(p + slots * BLOCK_SIZE - 1) = -slots;
+		p += slots * BLOCK_SIZE;
+		freeSlots -= slots;
 	}
 }
 
