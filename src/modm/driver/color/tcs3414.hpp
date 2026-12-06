@@ -148,7 +148,7 @@ struct tcs3414
 	protected:
 		inline uint16_t
 		getValue(uint8_t index)
-		{ return modm::fromLittleEndian(reinterpret_cast<uint16_t*>(data+2)[index]); }
+		{ return data[2*index+3] << 8 | data[2*index+2]; }
 
 		// [2B-alignment], green, red, blue, clear
 		// I2C block reads have no byte count, only the SMBus TCS3404 sends one

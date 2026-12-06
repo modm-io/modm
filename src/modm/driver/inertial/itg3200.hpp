@@ -163,8 +163,7 @@ public:
 		inline float
 		getTemperature()
 		{
-			int16_t* rawData = reinterpret_cast<int16_t*>(data);
-			int16_t rateValue = modm::fromBigEndian(rawData[0]) + 13200;
+			int16_t rateValue = int16_t(data[0] << 8 | data[1]) + 13200;
 			return (rateValue / 280.f) + 35.f;
 		}
 
@@ -179,8 +178,7 @@ public:
 		float inline
 		getRate(uint8_t index)
 		{
-			int16_t* rawData = reinterpret_cast<int16_t*>(data);
-			int16_t rateValue = modm::fromBigEndian(rawData[index]);
+			int16_t rateValue = int16_t(data[2*index] << 8 | data[2*index+1]);
 			return rateValue * (1.f / 14.375f);
 		}
 	};

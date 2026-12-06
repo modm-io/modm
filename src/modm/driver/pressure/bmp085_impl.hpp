@@ -34,20 +34,18 @@ modm::Bmp085<I2cMaster>::initialize(Mode mode)
 
 	if (I2cDevice<I2cMaster>::writeRead(buffer, 1, reinterpret_cast<uint8_t*>(&data.calibration), 22))
 	{
-		uint16_t* element = reinterpret_cast<uint16_t*>(&data.calibration);
-		element[ 0] = modm::fromBigEndian(element[0]);
-		element[ 1] = modm::fromBigEndian(element[1]);
-		element[ 2] = modm::fromBigEndian(element[2]);
-		element[ 3] = modm::fromBigEndian(element[3]);
-		element[ 4] = modm::fromBigEndian(element[4]);
-		element[ 5] = modm::fromBigEndian(element[5]);
-
-		element[ 6] = modm::fromBigEndian(element[6]);
-		element[ 7] = modm::fromBigEndian(element[7]);
-
-		element[ 8] = modm::fromBigEndian(element[8]);
-		element[ 9] = modm::fromBigEndian(element[9]);
-		element[10] = modm::fromBigEndian(element[10]);
+		auto &c = data.calibration;
+		c.ac1 = modm::fromBigEndian(c.ac1);
+		c.ac2 = modm::fromBigEndian(c.ac2);
+		c.ac3 = modm::fromBigEndian(c.ac3);
+		c.ac4 = modm::fromBigEndian(c.ac4);
+		c.ac5 = modm::fromBigEndian(c.ac5);
+		c.ac6 = modm::fromBigEndian(c.ac6);
+		c.b1 = modm::fromBigEndian(c.b1);
+		c.b2 = modm::fromBigEndian(c.b2);
+		c.mb = modm::fromBigEndian(c.mb);
+		c.mc = modm::fromBigEndian(c.mc);
+		c.md = modm::fromBigEndian(c.md);
 
 		return true;
 	}

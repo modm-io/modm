@@ -183,8 +183,7 @@ public:
 		int16_t inline
 		swapData(uint8_t index)
 		{
-			int16_t* rawData = reinterpret_cast<int16_t*>(data);
-			return modm::fromBigEndian(rawData[index]);
+			return int16_t(data[2*index] << 8 | data[2*index+1]);
 		}
 	};
 
@@ -362,7 +361,7 @@ private:
 
 private:
 	Data &data;
-	uint8_t buffer[4];
+	alignas(uint16_t) uint8_t buffer[4];
 	modm::ShortTimeout timeout;
 };
 
