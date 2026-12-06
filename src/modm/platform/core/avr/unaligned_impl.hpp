@@ -21,7 +21,7 @@ namespace modm
 {
 
 template< typename T >
-struct
+struct [[deprecated("Use std::memcpy or byte shifts")]] // DEPRECATED: 2027q4
 unaligned_t
 {
 	inline unaligned_t() : data{0} {}

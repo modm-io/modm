@@ -13,6 +13,9 @@
 
 #include "endianness_test.hpp"
 
+// DEPRECATED: 2027q4, remove this test together with endianness.hpp
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
 /**
  * Test coverage is only 50% as this is expected to run on
  * a little Endian system (x86)

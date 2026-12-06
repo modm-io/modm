@@ -377,6 +377,9 @@ class Unaligned(Module):
         return True
 
     def build(self, env):
+        # DEPRECATED: 2027q4
+        env.log.warning("The 'modm:architecture:unaligned' module is deprecated and will be removed in 2027q4! "
+                        "Use std::memcpy or byte shifts instead.")
         env.outbasepath = "modm/src/modm/architecture"
         env.copy("interface/unaligned.hpp")
 # -----------------------------------------------------------------------------

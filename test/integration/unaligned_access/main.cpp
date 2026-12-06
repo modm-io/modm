@@ -13,6 +13,9 @@
 #include "../integration_test.hpp"
 #include <modm/architecture/interface/unaligned.hpp>
 
+// DEPRECATED: 2027q4, remove this test together with unaligned.hpp
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
 using namespace Board;
 
 uint8_t buffer[300] = {0};

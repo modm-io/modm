@@ -40,6 +40,7 @@ namespace modm
  * output = *u32;
  * @endcode
  *
+ * @deprecated Use `std::memcpy` or byte shifts instead.
  * @ingroup	modm_architecture_unaligned
  * @author	Niklas Hauser
  */
@@ -64,9 +65,13 @@ protected:
 /**
  * Accesses a memory location using a unaligned-safe method.
  *
+ * @deprecated Use `std::memcpy` or byte shifts instead.
  * @ingroup	modm_architecture_unaligned
  */
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 template< typename T, typename U>
+[[deprecated("Use std::memcpy or byte shifts")]] // DEPRECATED: 2027q4
 auto*
 asUnaligned(U* value)
 {
@@ -76,6 +81,7 @@ asUnaligned(U* value)
 	else
 		return reinterpret_cast< V* >(value);
 }
+#pragma GCC diagnostic pop
 
 }	// namespace modm
 
