@@ -190,15 +190,18 @@ modm::platform::Adc{{ id }}::setSampleTime(const Channel channel,
 	const uint32_t shift = (uint32_t(channel) % 10) * 3;
 	const uint32_t mask = ~(0b111ul << shift);
 	const uint32_t value = uint32_t(sampleTime) << shift;
-	switch (uint32_t(channel) / 10)
+	writeWhileDisabled([&]
 	{
-		case 0: ADC{{ per }}->SMPR3 = (ADC{{ per }}->SMPR3 & mask) | value; break;
-		case 1: ADC{{ per }}->SMPR2 = (ADC{{ per }}->SMPR2 & mask) | value; break;
-		case 2: ADC{{ per }}->SMPR1 = (ADC{{ per }}->SMPR1 & mask) | value; break;
+		switch (uint32_t(channel) / 10)
+		{
+			case 0: ADC{{ per }}->SMPR3 = (ADC{{ per }}->SMPR3 & mask) | value; break;
+			case 1: ADC{{ per }}->SMPR2 = (ADC{{ per }}->SMPR2 & mask) | value; break;
+			case 2: ADC{{ per }}->SMPR1 = (ADC{{ per }}->SMPR1 & mask) | value; break;
 #ifdef ADC_SMPR0_SMP30
-		case 3: ADC{{ per }}->SMPR0 = (ADC{{ per }}->SMPR0 & mask) | value; break;
+			case 3: ADC{{ per }}->SMPR0 = (ADC{{ per }}->SMPR0 & mask) | value; break;
 #endif
-	}
+		}
+	});
 %% else
 	if (uint32_t(channel) < 10) {
 		ADC{{ per }}->SMPR2 = (ADC{{ per }}->SMPR2 & ~(0b111ul << (uint32_t(channel) * 3)))
@@ -234,6 +237,10 @@ void
 modm::platform::Adc{{ id }}::enable()
 {
 	ADC{{ per }}->CR2 |= ADC_CR2_ADON;  // switch on ADC
+%% if target["family"] == "l1"
+	// conversions must not start before the ADC is ready
+	while (not (ADC{{ per }}->SR & ADC_SR_ADONS)) ;
+%% endif
 }
 
 void
@@ -390,11 +397,19 @@ modm::platform::Adc{{ id }}::disableDmaRequests()
 void
 modm::platform::Adc{{ id }}::enableScanMode()
 {
+%% if target["family"] == "l1"
+	writeWhileDisabled([] { ADC{{ per }}->CR1 |= ADC_CR1_SCAN; });
+%% else
 	ADC{{ per }}->CR1 |= ADC_CR1_SCAN;
+%% endif
 }
 
 void
 modm::platform::Adc{{ id }}::disableScanMode()
 {
+%% if target["family"] == "l1"
+	writeWhileDisabled([] { ADC{{ per }}->CR1 &= ~ADC_CR1_SCAN; });
+%% else
 	ADC{{ per }}->CR1 &= ~ADC_CR1_SCAN;
+%% endif
 }
