@@ -12,7 +12,6 @@
 #pragma once
 #include <modm/math/units.hpp>
 #include <modm/architecture/interface/spi_master.hpp>
-#include <modm/architecture/interface/unaligned.hpp>
 #include <modm/ui/color.hpp>
 
 namespace modm
@@ -43,6 +42,21 @@ protected:								  // 7654 3210 7654 3210 7654 3210
 			   ((pattern >> 5) & 0b0100) | ((pattern >> 1) & 0b1000);
 	}
 
+	// one color is 24 bits, stored LSB first
+	constexpr uint32_t
+	load(size_t index) const
+	{
+		return data[index] | uint32_t(data[index+1]) << 8 | uint32_t(data[index+2]) << 16;
+	}
+
+	constexpr void
+	store(size_t index, uint32_t value)
+	{
+		data[index] = value;
+		data[index+1] = value >> 8;
+		data[index+2] = value >> 16;
+	}
+
 public:
 	static constexpr size_t size = LEDs;
 
@@ -66,7 +80,7 @@ public:
 	{
 		for (size_t ii=0; ii < length; ii += 3)
 		{
-			*modm::asUnaligned<uint32_t*>(data + ii) = base_mask;
+			store(ii, base_mask);
 		}
 		data[length] = 0;
 	}
@@ -80,8 +94,7 @@ public:
 		for (size_t ii = 0; ii < 3; ii++)
 		{
 			const uint32_t c = (spread(colors[ii]) << 12) | spread(colors[ii] >> 4);
-			auto *value = modm::asUnaligned<uint32_t*>(data + index * 9 + ii*3);
-			*value = (uint32_t(*value) & ~clear_mask) | c;
+			store(index * 9 + ii*3, (load(index * 9 + ii*3) & ~clear_mask) | c);
 		}
 	}
 
@@ -93,7 +106,7 @@ public:
 		uint8_t color[3];
 		for (size_t ii = 0; ii < 3; ii++)
 		{
-			const auto value = *modm::asUnaligned<const uint32_t*>(data + index * 9 + ii*3);
+			const uint32_t value = load(index * 9 + ii*3);
 			const uint8_t c = (gather(value) << 4) | gather(value >> 12);
 			color[ii] = c;
 		}
