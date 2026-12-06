@@ -108,6 +108,6 @@ typedef struct
 
 // required runtime implementation
 modm_extern_c void
-modm_assert_report(_modm_assertion_info *info);
+modm_assert_report(_modm_assertion_info *info) modm_cold;
 /// @endcond
 /// @endcond

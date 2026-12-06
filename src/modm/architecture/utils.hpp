@@ -57,6 +57,17 @@
 	/// @note Please use `[[noinline]]` in a C++ context instead.
 	#define modm_noinline
 
+	/// Specifies that a function is rarely executed, so it is optimized for size
+	/// and calls to it are treated as unlikely.
+	#define modm_cold
+
+	/// Specifies that a function is frequently executed, so it is optimized for
+	/// speed with -O3 even if the rest of the project is optimized for size.
+	/// The debug profile keeps its optimization level.
+	/// @warning A hot function is not inlined into callers that are not hot.
+	///          Only use it on functions with loops, never on small helpers.
+	#define modm_hot
+
 	/// Attached to a variable or a function this means that it is meant to be possibly unused.
 	/// @note Please use `[[maybe_unused]]` in a C++ context instead.
 	#define modm_unused
@@ -137,6 +148,12 @@
 
 	#define modm_always_inline		inline __attribute__((always_inline))
 	#define modm_noinline			__attribute__((noinline))
+	#define modm_cold				__attribute__((cold))
+	#if defined(__clang__) || defined(MODM_DEBUG_BUILD)
+	#	define modm_hot				__attribute__((hot))
+	#else
+	#	define modm_hot				__attribute__((hot, optimize("O3")))
+	#endif
 	#define modm_used				__attribute__((used))
 	#define modm_unused				__attribute__((unused))
 	#define modm_aligned(n)			__attribute__((aligned(n)))

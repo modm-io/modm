@@ -159,7 +159,7 @@ modm_assert_continue_ignore_debug(bool condition,
  * @ingroup modm_architecture_assert
  */
 modm_extern_c void
-modm_abandon(const modm::AssertionInfo &info) modm_weak;
+modm_abandon(const modm::AssertionInfo &info) modm_weak modm_cold;
 
 
 // Core must implement MODM_ASSERTION_HANDLER(handler)
