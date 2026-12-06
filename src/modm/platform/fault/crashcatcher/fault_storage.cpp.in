@@ -121,13 +121,13 @@ FaultStorage::write(const void* vdata, size_t element_size, size_t elements)
 		switch(element_size)
 		{
 			case 1:
-				asm volatile("ldrb %0, [%1]" : "=r" (value) : "r" (data));
+				asm volatile("ldrb %0, [%1]" : "=l" (value) : "l" (data));
 				break;
 			case 2:
-				asm volatile("ldrh %0, [%1]" : "=r" (value) : "r" (data));
+				asm volatile("ldrh %0, [%1]" : "=l" (value) : "l" (data));
 				break;
 			case 4:
-				asm volatile("ldr %0, [%1]" : "=r" (value) : "r" (data));
+				asm volatile("ldr %0, [%1]" : "=l" (value) : "l" (data));
 				break;
 			default:
 				return false;
