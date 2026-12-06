@@ -124,10 +124,23 @@ Rtc::read()
 {
 	// Reading SSR first locks TR and DR, reading TR first locks only DR
 %% if with_ssr
-	const uint16_t ssr = RTC->SSR;
-%% endif
+	// Many devices may not lock TR and DR if SSR was read one APB cycle before
+	// the shadow update (e.g. ES0182 2.9.2): retry until SSR did not change.
+	// The second SSR read locks TR and DR again, reading DR unlocks them.
+	uint16_t ssr, ssr_again;
+	uint32_t tr, dr;
+	do {
+		ssr = RTC->SSR;
+		tr = RTC->TR;
+		dr = RTC->DR;
+		ssr_again = RTC->SSR;
+		(void) RTC->DR;
+	}
+	while (ssr != ssr_again);
+%% else
 	const uint32_t tr = RTC->TR;
 	const uint32_t dr = RTC->DR;
+%% endif
 
 	// The calendar registers only hold valid BCD from reset or setDateTime()
 	data.year  = modm::fromBcd((dr & (RTC_DR_YT_Msk | RTC_DR_YU_Msk)) >> RTC_DR_YU_Pos).value_or(0);
