@@ -30,7 +30,7 @@ struct l3gd20
 	enum class
 	Register : uint8_t
 	{
-		WHO_AM_I = 0x0F,		///< Device identification (0x3F): r
+		WHO_AM_I = 0x0F,		///< Device identification (0xD4): r
 
 		CTRL_REG1 = 0x20,		///< Control register 1: r/w
 		CTRL_REG2 = 0x21,		///< Control register 2: r/w
@@ -401,6 +401,14 @@ public:
 
 	uint8_t getReference()
 	{ return rawBuffer[5]; }
+
+	/// Sets the reference value for interrupt generation
+	bool
+	setReference(uint8_t value)
+	{
+		rawBuffer[5] = value;
+		return this->write(i(Register::REFERENCE), value);
+	}
 
 	FifoControl_t getFifoControl()
 	{ return FifoControl_t(rawBuffer[14]); }

@@ -452,6 +452,14 @@ public:
 	uint8_t getReference()
 	{ return rawBuffer[6]; }
 
+	/// Sets the reference value for the interrupt generation
+	bool
+	setReference(uint8_t value)
+	{
+		rawBuffer[6] = value;
+		return this->write(i(Register::REFERENCE), value);
+	}
+
 	FifoControl_t getFifoControl()
 	{ return FifoControl_t(rawBuffer[14]); }
 
