@@ -44,6 +44,15 @@ modm::Mcp7941x<I2cMaster>::setDateTime(DateTime dt)
 {
 	scratch[0] = addr_seconds;
 	scratch[1] = 0x00; // stop oscillator
+	if (not I2cDevice<I2cMaster>::write(scratch, 2)) {
+		return false;
+	}
+	// the counters may still roll over until OSCRUN is cleared, which takes at least 1 ms
+	if (not modm::this_fiber::poll_for(std::chrono::milliseconds(10), [&]{ return not oscillatorRunning(); })) {
+		return false;
+	}
+	scratch[0] = addr_seconds;
+	scratch[1] = 0x00;
 	scratch[2] = encodeBcd(dt.minutes);
 	scratch[3] = encodeBcd(dt.hours);
 	scratch[4] = 0b0000'1000 /* Set VBATEN bit */ | 1 /* weekday must be 1-7 */;
