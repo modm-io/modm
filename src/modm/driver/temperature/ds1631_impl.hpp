@@ -40,7 +40,7 @@ modm::Ds1631<I2cMaster>::update()
 {
 	if (timer.execute())
 	{
-		// in continuous mode the conversions were started by setUpdateRate()
+		// in continuous mode the conversions run on their own
 		if (config.any(Config::OneShot))
 		{
 			startConversion();
@@ -114,9 +114,24 @@ template < typename I2cMaster >
 bool
 modm::Ds1631<I2cMaster>::writeConfiguration()
 {
+	// conversions must be stopped before writing the configuration
+	if (not stopConversion()) return false;
 	buffer[0] = uint8_t(Command::Configuration);
 	buffer[1] = config.value;
-	return I2cDevice<I2cMaster>::write(buffer, 2);
+	if (not I2cDevice<I2cMaster>::write(buffer, 2)) return false;
+	return restartConversion();
+}
+
+template < typename I2cMaster >
+bool
+modm::Ds1631<I2cMaster>::restartConversion()
+{
+	// wait for the EEPROM write of the POL, 1SHOT, TH and TL bits
+	modm::this_fiber::sleep_for(std::chrono::milliseconds(10));
+	// continuous conversions only run after a Start Convert T command
+	if (config.none(Config::OneShot))
+		return startConversion();
+	return true;
 }
 
 template < typename I2cMaster >
@@ -131,6 +146,8 @@ template < typename I2cMaster >
 bool
 modm::Ds1631<I2cMaster>::setLimitRegister(Command cmd, float temperature)
 {
+	// conversions must be stopped before writing TH or TL
+	if (not stopConversion()) return false;
 	{
 		// same format as the temperature register for all resolutions
 		const int16_t temp = temperature * 256.f;
@@ -139,5 +156,6 @@ modm::Ds1631<I2cMaster>::setLimitRegister(Command cmd, float temperature)
 		buffer[1] = (temp >> 8);
 		buffer[2] = temp;
 	}
-	return I2cDevice<I2cMaster>::write(buffer, 3);
+	if (not I2cDevice<I2cMaster>::write(buffer, 3)) return false;
+	return restartConversion();
 }
