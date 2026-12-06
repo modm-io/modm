@@ -50,6 +50,11 @@ bool
 modm::I2cEeprom<I2cMaster, AddressBytes>::read(uint32_t address, uint8_t *data, std::size_t length)
 {
 	if constexpr (AddressBytes > 1) {
+		// sequential reads wrap around inside a 64 kB block, read the rest from the next block
+		if (const uint32_t blockRest = 0x10000 - (address & 0xFFFF); length > blockRest) {
+			return read(address, data, blockRest) and
+				   read(address + blockRest, data + blockRest, length - blockRest);
+		}
 		if (address & 0x10000) this->setAddress(this->transaction.getAddress() | 0b100);
 		else this->setAddress(this->transaction.getAddress() & ~0b100);
 	} else {
