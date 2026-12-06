@@ -97,12 +97,23 @@ bool
 modm::platform::Adc{{ id }}::setChannel(const Channel channel,
 									 const SampleTime sampleTime)
 {
+%% if target.family == "l1"
+	if (uint32_t(channel) > 31) return false;
+	// clear number of conversions in the sequence
+	// and set number of conversions to 1, SQ1 is in SQR5
+	ADC{{ per }}->SQR1 = 0;
+	ADC{{ per }}->SQR2 = 0;
+	ADC{{ per }}->SQR3 = 0;
+	ADC{{ per }}->SQR4 = 0;
+	ADC{{ per }}->SQR5 = uint32_t(channel) & 0x1f;
+%% else
 	if (uint32_t(channel) > 18) return false;
 	// clear number of conversions in the sequence
 	// and set number of conversions to 1
 	ADC{{ per }}->SQR1 = 0;
 	ADC{{ per }}->SQR2 = 0;
 	ADC{{ per }}->SQR3 = uint32_t(channel) & 0x1f;
+%% endif
 
 	setSampleTime(channel, sampleTime);
 %% if temperature_available
@@ -117,7 +128,11 @@ modm::platform::Adc{{ id }}::setChannel(const Channel channel,
 modm::platform::Adc{{ id }}::Channel
 modm::platform::Adc{{ id }}::getChannel()
 {
+%% if target.family == "l1"
+	return Channel(ADC{{ per }}->SQR5 & 0x1f);
+%% else
 	return Channel(ADC{{ per }}->SQR3 & 0x1f);
+%% endif
 }
 
 bool
@@ -129,6 +144,19 @@ modm::platform::Adc{{ id }}::addChannel(const Channel channel,
 	++channel_count;
 	if(channel_count > 0x0f) return false; // emergency exit
 	// write channel number
+%% if target.family == "l1"
+	// SQ1..6 are in SQR5, SQ7..12 in SQR4, SQ13..18 in SQR3
+	if(channel_count < 6) {
+		ADC{{ per }}->SQR5 |=
+			(uint32_t(channel) & 0x1f) << (channel_count*5);
+	} else 	if(channel_count < 12) {
+		ADC{{ per }}->SQR4 |=
+			(uint32_t(channel) & 0x1f) << ((channel_count-6)*5);
+	} else {
+		ADC{{ per }}->SQR3 |=
+			(uint32_t(channel) & 0x1f) << ((channel_count-12)*5);
+	}
+%% else
 	if(channel_count < 6) {
 		ADC{{ per }}->SQR3 |=
 			(uint32_t(channel) & 0x1f) << (channel_count*5);
@@ -139,6 +167,7 @@ modm::platform::Adc{{ id }}::addChannel(const Channel channel,
 		ADC{{ per }}->SQR1 |=
 			(uint32_t(channel) & 0x1f) << ((channel_count-12)*5);
 	}
+%% endif
 	// update channel count
 	ADC{{ per }}->SQR1 = (ADC{{ per }}->SQR1 & ~ADC_SQR1_L) | (channel_count << 20);
 
@@ -156,6 +185,21 @@ void
 modm::platform::Adc{{ id }}::setSampleTime(const Channel channel,
 										const SampleTime sampleTime)
 {
+%% if target.family == "l1"
+	// SMP0..9 are in SMPR3, SMP10..19 in SMPR2, SMP20..29 in SMPR1, SMP30..31 in SMPR0
+	const uint32_t shift = (uint32_t(channel) % 10) * 3;
+	const uint32_t mask = ~(0b111ul << shift);
+	const uint32_t value = uint32_t(sampleTime) << shift;
+	switch (uint32_t(channel) / 10)
+	{
+		case 0: ADC{{ per }}->SMPR3 = (ADC{{ per }}->SMPR3 & mask) | value; break;
+		case 1: ADC{{ per }}->SMPR2 = (ADC{{ per }}->SMPR2 & mask) | value; break;
+		case 2: ADC{{ per }}->SMPR1 = (ADC{{ per }}->SMPR1 & mask) | value; break;
+#ifdef ADC_SMPR0_SMP30
+		case 3: ADC{{ per }}->SMPR0 = (ADC{{ per }}->SMPR0 & mask) | value; break;
+#endif
+	}
+%% else
 	if (uint32_t(channel) < 10) {
 		ADC{{ per }}->SMPR2 = (ADC{{ per }}->SMPR2 & ~(0b111ul << (uint32_t(channel) * 3)))
 								| (uint32_t(sampleTime) << (uint32_t(channel) * 3));
@@ -164,6 +208,7 @@ modm::platform::Adc{{ id }}::setSampleTime(const Channel channel,
 		ADC{{ per }}->SMPR1 = (ADC{{ per }}->SMPR1 & ~(0b111ul << ((uint32_t(channel)-10) * 3)))
 								| (uint32_t(sampleTime) << ((uint32_t(channel)-10) * 3));
 	}
+%% endif
 }
 
 void

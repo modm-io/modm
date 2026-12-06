@@ -134,6 +134,15 @@ public:
 		Cycles56 	= 0b101,	///< 55.5 ADCCLK cycles
 		Cycles72 	= 0b110,	///< 71.5 ADCCLK cycles
 		Cycles240 	= 0b111		///< 239.5 ADCCLK cycles
+%% elif target["family"] == "l1"
+		Cycles4 	= 0b000,	///< 4 ADCCLK cycles
+		Cycles9 	= 0b001,	///< 9 ADCCLK cycles
+		Cycles16 	= 0b010,	///< 16 ADCCLK cycles
+		Cycles24 	= 0b011,	///< 24 ADCCLK cycles
+		Cycles48 	= 0b100,	///< 48 ADCCLK cycles
+		Cycles96 	= 0b101,	///< 96 ADCCLK cycles
+		Cycles192 	= 0b110,	///< 192 ADCCLK cycles
+		Cycles384 	= 0b111		///< 384 ADCCLK cycles
 %% endif
 	};
 
