@@ -41,6 +41,8 @@ modm::St7036<SPI, CS, RS, Width, Heigth>::initialize()
 	for (uint8_t i = 0; i < 10; ++i)
 	{
 		uint8_t command = config[i];
+		// Function Set: N must be low in 1-line mode
+		if (i == 0 and Heigth == 1) command &= ~0x08;
 		// Bias Set: FX must be high in 3-line mode
 		if (i == 1 and Heigth == 3) command |= 0x01;
 		writeCommand(command);
