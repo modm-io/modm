@@ -41,7 +41,7 @@ struct hclax
 		 * So if you have HCLA12X5U, you can measure +12.5mBar, you need to
 		 * multiply it with 12.5f to get the pressure in mBar.
 		 * If you have HCLA12X5B, which can measure ±12.5mBar you first need to
-		 * subtract 0.5f and then multiply it with 12.5f!
+		 * subtract 0.5f and then multiply it with 25.f!
  		 */
 		float
 		getPressure()
