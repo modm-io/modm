@@ -79,9 +79,9 @@ struct SystemClock
 	static constexpr uint32_t LpTimer1 = Apb;
 	static constexpr uint32_t LpTimer2 = Apb;
 	static constexpr uint32_t LpTimer3 = Apb;
-	static constexpr uint32_t LpUart1 = Apb;
-	static constexpr uint32_t LpUart2 = Apb;
-	static constexpr uint32_t LpUart3 = Apb;
+	static constexpr uint32_t Lpuart1 = Apb;
+	static constexpr uint32_t Lpuart2 = Apb;
+	static constexpr uint32_t Lpuart3 = Apb;
 	static constexpr uint32_t Adc1 = Apb;
 
 	// Timer Clocks

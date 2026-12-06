@@ -73,8 +73,8 @@ struct SystemClock
 	static constexpr uint32_t Ucpd1		= Apb;
 	static constexpr uint32_t LpTimer2	= Apb;
 	static constexpr uint32_t I2c3		= Apb;
-	static constexpr uint32_t LpUart2	= Apb;
-	static constexpr uint32_t LpUart1	= Apb;
+	static constexpr uint32_t Lpuart2	= Apb;
+	static constexpr uint32_t Lpuart1	= Apb;
 	static constexpr uint32_t LpTimer1	= Apb;
 	static constexpr uint32_t HdmiCec	= Apb;
 	static constexpr uint32_t Dac		= Apb;
