@@ -44,7 +44,7 @@ modm::platform::fsmc::NorSram::resetRegion(Region region)
 	}
 
 	{{ FMC }}_Bank1->BTCR[region*2 + 1] = 0x0FFFFFFF;
-	{{ FMC }}_Bank1E->BWTR[region] = 0x0FFFFFFF;
+	{{ FMC }}_Bank1E->BWTR[region*2] = 0x0FFFFFFF;
 }
 
 void
@@ -89,13 +89,7 @@ modm::platform::fsmc::NorSram::configureSynchronousRegion(Region region,
 			timing.dataLatency << 24 |
 			timing.clockDivideRatio << 20 |
 			timing.busTurnAround << 16;
-
-	// SRAM/NOR-Flash write timing registers (BWTR)
-	// TODO read write timing different?
-	{{ FMC }}_Bank1E->BWTR[region] =
-			timing.dataLatency << 24 |
-			timing.clockDivideRatio << 20 |
-			timing.busTurnAround << 16;
+	// BWTR only applies to asynchronous accesses, its bits 27:20 are reserved
 }
 
 void
@@ -125,7 +119,7 @@ modm::platform::fsmc::NorSram::configureAsynchronousRegion(Region region,
 			timing.readAddressSetup;
 
 	// SRAM/NOR-Flash write timing registers (BWTR)
-	{{ FMC }}_Bank1E->BWTR[region] =
+	{{ FMC }}_Bank1E->BWTR[region*2] =
 			accessMode |
 			timing.busTurnAround << 16 |
 			timing.writeDataPhase << 8 |
