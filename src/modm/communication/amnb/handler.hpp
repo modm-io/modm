@@ -154,11 +154,12 @@ protected:
 	{
 		return [](const Message &msg, Storage *cb) -> Message
 		{
+			// get<T>() also returns nullptr for short arguments
+			if (msg.length() < sizeof(T))
+				return SystemError(Error::WrongArgumentSize).msg;
 			const T* arg = msg.get<T>();
 			if (arg == nullptr)
 				return SystemError(Error::ResponseAllocationFailed).msg;
-			if (msg.length() < sizeof(T))
-				return SystemError(Error::WrongArgumentSize).msg;
 			return (*any_cast<function<Response(const T&)>>(cb))(*arg).msg;
 		};
 	}
@@ -191,11 +192,12 @@ protected:
 	{
 		return [](const Message &msg, Storage *cb) -> Message
 		{
+			// get<T>() also returns nullptr for short arguments
+			if (msg.length() < sizeof(T))
+				return SystemError(Error::WrongArgumentSize).msg;
 			const T* arg = msg.get<T>();
 			if (arg == nullptr)
 				return SystemError(Error::ResponseAllocationFailed).msg;
-			if (msg.length() < sizeof(T))
-				return SystemError(Error::WrongArgumentSize).msg;
 			(*any_cast<function<void(const T&)>>(cb))(*arg);
 			return Response().msg;
 		};
