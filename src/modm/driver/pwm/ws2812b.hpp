@@ -32,14 +32,14 @@ protected:								  // 7654 3210 7654 3210 7654 3210
 	spread(uint8_t nibble)
 	{
 		return ((nibble & 0b0001) << 10) | ((nibble & 0b0010) << 6) |
-			   ((nibble & 0b0100) <<  5) | ((nibble & 0b1000) << 1);
+			   ((nibble & 0b0100) << 2) | ((nibble & 0b1000) >> 2);
 	}
 
 	static constexpr uint8_t
 	gather(uint32_t pattern)
 	{
 		return ((pattern >> 10) & 0b0001) | ((pattern >> 6) & 0b0010) |
-			   ((pattern >> 5) & 0b0100) | ((pattern >> 1) & 0b1000);
+			   ((pattern >> 2) & 0b0100) | ((pattern << 2) & 0b1000);
 	}
 
 	// one color is 24 bits, stored LSB first
