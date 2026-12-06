@@ -16,7 +16,7 @@ namespace modm
 {
 	namespace st7036
 	{
-		FLASH_STORAGE(uint8_t configuration[10]) =
+		FLASH_STORAGE(uint8_t configuration[11]) =
 		{
 %% if options[":::ST7036_voltage"] == "3.3V"
 
@@ -35,6 +35,7 @@ namespace modm
 			0x74,
 
 %% endif
+			0x38,		// back to instruction table 0
 			0x0f,
 			0x01,		// clear display
 			0x03,		// return to home position
