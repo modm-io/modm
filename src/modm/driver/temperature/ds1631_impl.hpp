@@ -117,6 +117,9 @@ modm::Ds1631<I2cMaster>::writeConfiguration()
 	// conversions must be stopped before writing the configuration
 	if (not stopConversion()) return false;
 	buffer[0] = uint8_t(Command::Configuration);
+	// keep the THF and TLF flags that were set since the last read
+	if (not I2cDevice<I2cMaster>::writeRead(buffer, 1, buffer + 1, 1)) return false;
+	config.value = (buffer[1] & 0xf0) | (config.value & 0x0f);
 	buffer[1] = config.value;
 	if (not I2cDevice<I2cMaster>::write(buffer, 2)) return false;
 	return restartConversion();
