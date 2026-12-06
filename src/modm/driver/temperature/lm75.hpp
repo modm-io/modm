@@ -16,7 +16,6 @@
 
 #include <modm/architecture/interface/register.hpp>
 #include <modm/architecture/interface/i2c_device.hpp>
-#include <modm/math/utils/endianness.hpp>
 
 namespace modm
 {
@@ -104,8 +103,7 @@ public:
 		float
 		getTemperature()
 		{
-			int16_t *rData = reinterpret_cast<int16_t*>(data);
-			int16_t temp = modm::fromBigEndian(*rData);
+			int16_t temp = int16_t(data[0] << 8 | data[1]);
 			return temp / 256.f;
 		}
 

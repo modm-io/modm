@@ -15,7 +15,6 @@
 #define MODM_AMS5915_HPP
 
 #include <modm/architecture/interface/i2c_device.hpp>
-#include <modm/math/utils/endianness.hpp>
 
 namespace modm
 {
@@ -40,10 +39,7 @@ struct ams5915
 			// mask undefined bits
 			data[0] &= 0b00111111;
 
-			auto rData = reinterpret_cast<const uint16_t*>(data);
-			const uint16_t pressureRaw{modm::fromBigEndian(*rData)};
-
-			return pressureRaw;
+			return data[0] << 8 | data[1];
 		}
 
 		/**

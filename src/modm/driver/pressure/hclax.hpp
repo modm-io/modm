@@ -15,7 +15,6 @@
 #define MODM_HCLAX_HPP
 
 #include <modm/architecture/interface/i2c_device.hpp>
-#include <modm/math/utils/endianness.hpp>
 
 namespace modm
 {
@@ -47,8 +46,7 @@ struct hclax
 		getPressure()
 		{
 			// Full scale span is 0x6666, with offset 0x0666
-			uint16_t *rData = reinterpret_cast<uint16_t*>(data);
-			int32_t pressure = int32_t(modm::fromBigEndian(*rData)) - 0x0666;
+			int32_t pressure = int32_t(uint16_t(data[0] << 8 | data[1])) - 0x0666;
 			return float(pressure) / 0x6666;
 		}
 

@@ -15,7 +15,6 @@
 #   error "Don't include this file directly, use 'ms5611.hpp' instead!"
 #endif
 
-#include <modm/math/utils/endianness.hpp>
 
 namespace modm
 {
@@ -56,14 +55,14 @@ Ms5611<SpiMaster,Cs>::initialize()
     modm::this_fiber::sleep_for(3ms);
 
     // Read the factory calibration from PROM
-    data.prom.data[0] = modm::fromBigEndian(readProm(0));
-    data.prom.data[1] = modm::fromBigEndian(readProm(1));
-    data.prom.data[2] = modm::fromBigEndian(readProm(2));
-    data.prom.data[3] = modm::fromBigEndian(readProm(3));
-    data.prom.data[4] = modm::fromBigEndian(readProm(4));
-    data.prom.data[5] = modm::fromBigEndian(readProm(5));
-    data.prom.data[6] = modm::fromBigEndian(readProm(6));
-    data.prom.data[7] = modm::fromBigEndian(readProm(7));
+    data.prom.data[0] = readProm(0);
+    data.prom.data[1] = readProm(1);
+    data.prom.data[2] = readProm(2);
+    data.prom.data[3] = readProm(3);
+    data.prom.data[4] = readProm(4);
+    data.prom.data[5] = readProm(5);
+    data.prom.data[6] = readProm(6);
+    data.prom.data[7] = readProm(7);
 
     return data.prom.calculateCrc() == (data.prom.data[7] & 0x000F);
 }
@@ -160,7 +159,7 @@ Ms5611<SpiMaster,Cs>::readProm(uint8_t address)
         Cs::set();
     }
 
-    return static_cast<uint16_t>((buffer[1] << 8) | buffer[0]);
+    return static_cast<uint16_t>((buffer[0] << 8) | buffer[1]);
 }
 
 } // modm namespace

@@ -12,7 +12,6 @@
 #pragma once
 
 #include <modm/architecture/interface/register.hpp>
-#include <modm/math/utils/endianness.hpp>
 
 /// @cond
 namespace modm::detail::st7586s
@@ -141,7 +140,7 @@ enum class LineInversionType : uint8_t {
 using LineInversionType_t = Configuration<NLineInversion_t, LineInversionType, 0b11111>;
 
 struct SetVop {
-	LittleEndian<uint16_t> vop;
+	uint8_t vop[2];
 
 	constexpr SetVop(const float voltage) {
 		/* Formula to calculate Vop from datasheet:
@@ -153,7 +152,8 @@ struct SetVop {
 		constexpr uint16_t maxVoltage = 0b111111111;
 		if (rawVoltage > float(maxVoltage)) rawVoltage = float(maxVoltage);
 
-		vop = rawVoltage;
+		vop[0] = uint16_t(rawVoltage);
+		vop[1] = uint16_t(rawVoltage) >> 8;
 	}
 };
 

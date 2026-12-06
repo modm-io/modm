@@ -20,7 +20,6 @@ def prepare(module, options):
         ":architecture:accessor",
         ":architecture:i2c.device",
         ":architecture:register",
-        ":architecture:unaligned",
         ":math:utils")
     return True
 

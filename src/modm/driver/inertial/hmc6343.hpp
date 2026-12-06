@@ -13,7 +13,6 @@
 #define MODM_HMC6343_HPP
 
 #include <modm/architecture/interface/i2c_device.hpp>
-#include <modm/math/utils/endianness.hpp>
 #include <modm/processing/timer.hpp>
 
 namespace modm
@@ -183,8 +182,7 @@ public:
 		int16_t inline
 		swapData(uint8_t index)
 		{
-			int16_t* rawData = reinterpret_cast<int16_t*>(data);
-			return modm::fromBigEndian(rawData[index]);
+			return int16_t(data[2*index] << 8 | data[2*index+1]);
 		}
 	};
 

@@ -16,7 +16,6 @@
 
 #include <modm/architecture/interface/register.hpp>
 #include <modm/architecture/interface/i2c_device.hpp>
-#include <modm/math/utils/endianness.hpp>
 #include <modm/architecture/interface/fiber.hpp>
 #include <modm/processing/timer.hpp>
 
@@ -79,8 +78,7 @@ public:
 		float
 		getTemperature()
 		{
-			int16_t *rData = reinterpret_cast<int16_t*>(data);
-			int16_t temp = modm::fromBigEndian(*rData);
+			int16_t temp = int16_t(data[0] << 8 | data[1]);
 			if (data[1] & 0x01)
 			{
 				// temperature extended mode

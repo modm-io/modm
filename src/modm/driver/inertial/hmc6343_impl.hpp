@@ -12,7 +12,6 @@
 #ifndef MODM_HMC6343_HPP
 #	error  "Don't include this file directly, use 'hmc6343.hpp' instead!"
 #endif
-#include <modm/math/utils/endianness.hpp>
 
 // ----------------------------------------------------------------------------
 template < class I2cMaster >
@@ -62,10 +61,8 @@ template < class I2cMaster >
 bool
 modm::Hmc6343<I2cMaster>::writeRegister(Register16 reg, uint16_t value)
 {
-	// for little endian machines this endianness "conversion" does nothing
-	*reinterpret_cast<uint16_t*>(buffer+2) = modm::toLittleEndian(value);
-	// for big endian machines, the bytes are swapped, so that the following is always true!
-	// buffer[2] has LSB, buffer[3] has MSB
+	buffer[2] = value;
+	buffer[3] = value >> 8;
 
 	// LSB
 	if ( writeRegister(static_cast<Register>(reg), buffer[2]) )
@@ -105,9 +102,7 @@ modm::Hmc6343<I2cMaster>::readRegister(Register16 reg, uint16_t &value)
 		// MSB
 		if ( readRegister(static_cast<Register>(i(reg)+1), buffer[3]) )
 		{
-			// buffer[2] has LSB, buffer[3] has MSB
-			// bytes get swapped on big endian machines
-			value = modm::fromLittleEndian(*reinterpret_cast<uint16_t*>(buffer+2));
+			value = buffer[3] << 8 | buffer[2];
 			return true;
 		}
 	}

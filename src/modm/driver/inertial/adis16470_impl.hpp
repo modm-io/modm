@@ -235,9 +235,10 @@ Adis16470<SpiMaster, Cs>::readRegisterBurst(std::array<uint16_t, 11>& data)
 		checksum += reinterpret_cast<uint8_t*>(data.data() + 1)[i];
 	}
 
-	// Fix endianness
+	// The words arrive MSB first
+	const auto *bytes = reinterpret_cast<const uint8_t*>(data.data());
 	for (i = 1; i < 11; i++) {
-		data[i] = modm::fromBigEndian(data[i]);
+		data[i] = bytes[2*i] << 8 | bytes[2*i+1];
 	}
 
 	return checksum == data[10];

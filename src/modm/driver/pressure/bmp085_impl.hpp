@@ -14,7 +14,6 @@
 #	error  "Don't include this file directly, use 'bmp085.hpp' instead!"
 #endif
 #include <modm/math/utils/bit_operation.hpp>
-#include <modm/math/utils/endianness.hpp>
 
 // ----------------------------------------------------------------------------
 template < typename I2cMaster >
@@ -34,20 +33,19 @@ modm::Bmp085<I2cMaster>::initialize(Mode mode)
 
 	if (I2cDevice<I2cMaster>::writeRead(buffer, 1, reinterpret_cast<uint8_t*>(&data.calibration), 22))
 	{
-		uint16_t* element = reinterpret_cast<uint16_t*>(&data.calibration);
-		element[ 0] = modm::fromBigEndian(element[0]);
-		element[ 1] = modm::fromBigEndian(element[1]);
-		element[ 2] = modm::fromBigEndian(element[2]);
-		element[ 3] = modm::fromBigEndian(element[3]);
-		element[ 4] = modm::fromBigEndian(element[4]);
-		element[ 5] = modm::fromBigEndian(element[5]);
-
-		element[ 6] = modm::fromBigEndian(element[6]);
-		element[ 7] = modm::fromBigEndian(element[7]);
-
-		element[ 8] = modm::fromBigEndian(element[8]);
-		element[ 9] = modm::fromBigEndian(element[9]);
-		element[10] = modm::fromBigEndian(element[10]);
+		auto &c = data.calibration;
+		const auto *raw = reinterpret_cast<const uint8_t*>(&c);
+		c.ac1 = raw[0] << 8 | raw[1];
+		c.ac2 = raw[2] << 8 | raw[3];
+		c.ac3 = raw[4] << 8 | raw[5];
+		c.ac4 = raw[6] << 8 | raw[7];
+		c.ac5 = raw[8] << 8 | raw[9];
+		c.ac6 = raw[10] << 8 | raw[11];
+		c.b1 = raw[12] << 8 | raw[13];
+		c.b2 = raw[14] << 8 | raw[15];
+		c.mb = raw[16] << 8 | raw[17];
+		c.mc = raw[18] << 8 | raw[19];
+		c.md = raw[20] << 8 | raw[21];
 
 		return true;
 	}

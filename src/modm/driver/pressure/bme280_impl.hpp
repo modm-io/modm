@@ -15,7 +15,6 @@
 #endif
 #include <modm/math/utils/operator.hpp>
 #include <modm/math/utils/bit_operation.hpp>
-#include <modm/math/utils/endianness.hpp>
 
 #undef  MODM_LOG_LEVEL
 #define MODM_LOG_LEVEL modm::log::DISABLED
@@ -101,22 +100,20 @@ modm::Bme280<I2cMaster>::initialize(Mode mode, Oversampling pressure, Oversampli
 			MODM_LOG_DEBUG << modm::endl;
 		}
 
-		uint16_t* element = reinterpret_cast<uint16_t*>(&data.calibration);
-		element[ 0] = modm::fromLittleEndian(element[0]);
-		element[ 1] = modm::fromLittleEndian(element[1]);
-		element[ 2] = modm::fromLittleEndian(element[2]);
-		element[ 3] = modm::fromLittleEndian(element[3]);
-		element[ 4] = modm::fromLittleEndian(element[4]);
-		element[ 5] = modm::fromLittleEndian(element[5]);
-
-		element[ 6] = modm::fromLittleEndian(element[6]);
-		element[ 7] = modm::fromLittleEndian(element[7]);
-
-		element[ 8] = modm::fromLittleEndian(element[8]);
-		element[ 9] = modm::fromLittleEndian(element[9]);
-		element[10] = modm::fromLittleEndian(element[10]);
-		element[11] = modm::fromLittleEndian(element[11]);
-		element[12] = modm::fromLittleEndian(element[12]);
+		auto &c = data.calibration;
+		const auto *raw = reinterpret_cast<const uint8_t*>(&c);
+		c.T1 = raw[1] << 8 | raw[0];
+		c.T2 = raw[3] << 8 | raw[2];
+		c.T3 = raw[5] << 8 | raw[4];
+		c.P1 = raw[7] << 8 | raw[6];
+		c.P2 = raw[9] << 8 | raw[8];
+		c.P3 = raw[11] << 8 | raw[10];
+		c.P4 = raw[13] << 8 | raw[12];
+		c.P5 = raw[15] << 8 | raw[14];
+		c.P6 = raw[17] << 8 | raw[16];
+		c.P7 = raw[19] << 8 | raw[18];
+		c.P8 = raw[21] << 8 | raw[20];
+		c.P9 = raw[23] << 8 | raw[22];
 	} else {
 		return false;
 	}

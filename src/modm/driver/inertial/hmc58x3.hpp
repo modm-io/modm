@@ -15,7 +15,6 @@
 
 #include <modm/architecture/interface/i2c_device.hpp>
 #include <modm/architecture/interface/register.hpp>
-#include <modm/math/utils/endianness.hpp>
 
 namespace modm
 {
@@ -166,16 +165,14 @@ public:
 		inline bool
 		isOverflow(uint8_t index)
 		{
-			int16_t* rawData = reinterpret_cast<int16_t*>(data);
-			int16_t fieldValue = modm::fromBigEndian(rawData[index]);
+			int16_t fieldValue = int16_t(data[2*index] << 8 | data[2*index+1]);
 			return (fieldValue == -4096);
 		}
 
 		float inline
 		getField(uint8_t index)
 		{
-			int16_t* rawData = reinterpret_cast<int16_t*>(data);
-			int16_t fieldValue = modm::fromBigEndian(rawData[index]);
+			int16_t fieldValue = int16_t(data[2*index] << 8 | data[2*index+1]);
 			// no gain configured yet
 			if (resolution == 0) return 0;
 			return fieldValue / (resolution * 10.f);

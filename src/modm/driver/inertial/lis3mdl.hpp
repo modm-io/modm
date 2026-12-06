@@ -14,7 +14,6 @@
 
 #include <modm/architecture/interface/register.hpp>
 #include <modm/architecture/interface/fiber.hpp>
-#include <modm/math/utils/endianness.hpp>
 #include <modm/math/geometry/vector3.hpp>
 #include "lis3_transport.hpp"
 

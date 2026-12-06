@@ -15,9 +15,7 @@
 
 #include <modm/architecture/interface/i2c_device.hpp>
 #include <modm/architecture/interface/register.hpp>
-#include <modm/architecture/interface/unaligned.hpp>
 #include <modm/architecture/interface/accessor.hpp>
-#include <modm/math/utils/endianness.hpp>
 
 namespace modm
 {
@@ -326,8 +324,7 @@ public:
 		inline float
 		getAmbientLight()
 		{
-			auto* rawData = modm::asUnaligned<uint16_t>(data+1);
-			uint16_t value = modm::fromBigEndian(*rawData);
+			uint16_t value = data[1] << 8 | data[2];
 			float lux = (32.f * value);
 			lux /= (vl6180_private::gain[gain & 0x7] * time);
 			return lux;

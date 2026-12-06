@@ -16,7 +16,6 @@
 #include <modm/architecture/interface/spi_device.hpp>
 #include <modm/architecture/interface/gpio.hpp>
 #include <modm/architecture/interface/fiber.hpp>
-#include <modm/math/utils/endianness.hpp>
 
 #include <algorithm>
 #include <array>
@@ -123,7 +122,7 @@ private:
 		MeasureY, 0x00,
 		(MeasureX & Powerdown), 0x00,
 		0x00};
-	std::array<uint16_t, 9> bufferRead = {};
+	std::array<uint8_t, 18> bufferRead = {};
 
 	uint16_t x = 0;
 	uint16_t y = 0;

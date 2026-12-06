@@ -16,7 +16,6 @@
 #   error "Don't include this file directly, use 'ms5837.hpp' instead!"
 #endif
 
-#include <modm/math/utils/endianness.hpp>
 
 namespace modm
 {

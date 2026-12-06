@@ -39,10 +39,8 @@ public:
 	void
 	writeData(uint8_t const *data, std::size_t length)
 	{
-		auto const data16 = reinterpret_cast<uint16_t const*>(data);
-		size_t const length16 = length / 2;
-		for(std::size_t i=0; i<length16; ++i)
-			interface.writeData(modm::fromBigEndian(data16[i]));
+		for(std::size_t i=0; i<length/2; ++i)
+			interface.writeData(data[2*i] << 8 | data[2*i+1]);
 	}
 	void
 	writeCommandValue8(Command command, uint8_t value)

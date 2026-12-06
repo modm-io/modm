@@ -14,7 +14,6 @@
 #include <algorithm>
 #include <modm/architecture/interface/i2c_device.hpp>
 #include <modm/architecture/interface/register.hpp>
-#include <modm/math/utils/endianness.hpp>
 
 namespace modm
 {
@@ -131,8 +130,7 @@ public:
 		int16_t inline getWord()
 		{
 			static_assert(Offset < sizeof data);
-			const auto value = reinterpret_cast<int16_t *>(data + Offset);
-			return modm::fromLittleEndian(*value);
+			return int16_t(data[Offset+1] << 8 | data[Offset]);
 		}
 	};
 };

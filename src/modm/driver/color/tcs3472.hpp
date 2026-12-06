@@ -166,7 +166,7 @@ struct tcs3472
 	protected:
 		inline uint16_t
 		getValue(uint8_t index)
-		{ return modm::fromLittleEndian(reinterpret_cast<uint16_t*>(data)[index]); }
+		{ return data[2*index+1] << 8 | data[2*index]; }
 
 		// clear, red, green, blue
 		uint8_t data[sizeof(uint16_t) * 4];

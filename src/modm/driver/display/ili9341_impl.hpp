@@ -202,10 +202,11 @@ void
 Ili9341<Interface, Reset, Backlight, BufferSize>::drawHorizontalLine(
 		glcd::Point start, uint16_t length)
 {
-	uint16_t const pixelValue { modm::toBigEndian(foregroundColor.color) };
 	auto minLength { std::min(std::size_t(length), BufferSize) };
-	uint16_t *buffer16 { reinterpret_cast<uint16_t *>(buffer) };
-	std::fill(buffer16, buffer16+minLength, pixelValue);
+	for (std::size_t i = 0; i < minLength; i++) {
+		buffer[2*i] = foregroundColor.color >> 8;
+		buffer[2*i+1] = foregroundColor.color;
+	}
 
 	BatchHandle h(*this);
 
@@ -223,10 +224,11 @@ void
 Ili9341<Interface, Reset, Backlight, BufferSize>::drawVerticalLine(
 		glcd::Point start, uint16_t length)
 {
-	uint16_t const pixelValue { modm::toBigEndian(foregroundColor.color) };
 	auto minLength { std::min(std::size_t(length), BufferSize) };
-	uint16_t *buffer16 { reinterpret_cast<uint16_t *>(buffer) };
-	std::fill(buffer16, buffer16+minLength, pixelValue);
+	for (std::size_t i = 0; i < minLength; i++) {
+		buffer[2*i] = foregroundColor.color >> 8;
+		buffer[2*i+1] = foregroundColor.color;
+	}
 
 	BatchHandle h(*this);
 
@@ -248,10 +250,11 @@ Ili9341<Interface, Reset, Backlight, BufferSize>::fillRectangle(
 	auto const y { upperLeft.getY() };
 	std::size_t pixelCount { std::size_t(width) * std::size_t(height) };
 
-	uint16_t const pixelValue { modm::toBigEndian(foregroundColor.color) };
 	auto minLength { std::min(std::size_t(pixelCount), BufferSize) };
-	uint16_t *buffer16 { reinterpret_cast<uint16_t *>(buffer) };
-	std::fill(buffer16, buffer16+minLength, pixelValue);
+	for (std::size_t i = 0; i < minLength; i++) {
+		buffer[2*i] = foregroundColor.color >> 8;
+		buffer[2*i+1] = foregroundColor.color;
+	}
 
 	BatchHandle h(*this);
 
@@ -351,13 +354,14 @@ Ili9341<Interface, Reset, Backlight, BufferSize>::drawRaw(glcd::Point upperLeft,
 	BatchHandle h(*this);
 
 	setClipping(upperLeft.getX(), upperLeft.getY(), width, height);
-	uint16_t *buffer16 { reinterpret_cast<uint16_t *>(buffer) };
 	std::size_t pixelCount { std::size_t(width) * std::size_t(height) };
 	while (pixelCount)
 	{
 		std::size_t const chunk { std::min(pixelCount, BufferSize) };
-		for (std::size_t i = 0; i < chunk; i++)
-			buffer16[i] = modm::toBigEndian(data[i].color);
+		for (std::size_t i = 0; i < chunk; i++) {
+			buffer[2*i] = data[i].color >> 8;
+			buffer[2*i+1] = data[i].color;
+		}
 		this->writeData(buffer, chunk * 2);
 		data += chunk;
 		pixelCount -= chunk;

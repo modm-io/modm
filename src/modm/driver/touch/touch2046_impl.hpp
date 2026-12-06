@@ -24,19 +24,19 @@ modm::Touch2046<SpiMaster, Cs>::getRawValues()
 
 	SpiMaster::transfer(
 		bufferWrite.data(),
-		reinterpret_cast<uint8_t*>(bufferRead.data()) + 1,
+		bufferRead.data() + 1,
 		17);
 
-	z = 4095 + (modm::fromBigEndian(bufferRead[1]) >> 3)
-		- (modm::fromBigEndian(bufferRead[2]) >> 3);
+	z = 4095 + (uint16_t(bufferRead[2] << 8 | bufferRead[3]) >> 3)
+		- (uint16_t(bufferRead[4] << 8 | bufferRead[5]) >> 3);
 
-	y = (modm::fromBigEndian(bufferRead[3]) >> 3)
-		+ (modm::fromBigEndian(bufferRead[5]) >> 3)
-		+ (modm::fromBigEndian(bufferRead[7]) >> 3);
+	y = (uint16_t(bufferRead[6] << 8 | bufferRead[7]) >> 3)
+		+ (uint16_t(bufferRead[10] << 8 | bufferRead[11]) >> 3)
+		+ (uint16_t(bufferRead[14] << 8 | bufferRead[15]) >> 3);
 
-	x = (modm::fromBigEndian(bufferRead[4]) >> 3)
-		+ (modm::fromBigEndian(bufferRead[6]) >> 3)
-		+ (modm::fromBigEndian(bufferRead[8]) >> 3);
+	x = (uint16_t(bufferRead[8] << 8 | bufferRead[9]) >> 3)
+		+ (uint16_t(bufferRead[12] << 8 | bufferRead[13]) >> 3)
+		+ (uint16_t(bufferRead[16] << 8 | bufferRead[17]) >> 3);
 
 	if (this->releaseMaster()) {
 		Cs::set();

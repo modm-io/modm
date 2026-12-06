@@ -14,7 +14,6 @@
 #include <modm/architecture/utils.hpp>
 #include <modm/architecture/interface/fiber.hpp>
 #include <modm/architecture/interface/register.hpp>
-#include <modm/math/utils/endianness.hpp>
 #include <modm/platform/gpio/base.hpp>
 #include <modm/ui/display/color_graphic_display.hpp>
 
