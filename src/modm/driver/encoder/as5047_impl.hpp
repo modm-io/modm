@@ -36,8 +36,9 @@ As5047<SpiMaster, Cs>::read()
 	modm::this_fiber::sleep_for(1us);
 
 	Cs::reset();
-	outBuffer[1] = 0;
-	outBuffer[0] = 0;
+	// a 0x0000 frame would write NOP, read NOP to fetch the result
+	outBuffer[1] = static_cast<uint8_t>(Register::ReadNop);
+	outBuffer[0] = static_cast<uint8_t>(static_cast<uint16_t>(Register::ReadNop) >> 8);
 	SpiMaster::transfer(outBuffer, inBuffer, 2);
 	data.data = (static_cast<uint16_t>(inBuffer[1]) | (static_cast<uint16_t>(inBuffer[0]) << 8)) & 0x3FFF;
 
