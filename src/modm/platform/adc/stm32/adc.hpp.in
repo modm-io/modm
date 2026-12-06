@@ -505,6 +505,19 @@ private:
 %% else
 	setPrescaler(const Prescaler prescaler = Prescaler::Div8);
 %% endif
+%% if target["family"] == "l1"
+
+	/// Some configuration bits must only be written while ADON=0
+	template<typename Function>
+	static void
+	writeWhileDisabled(Function&& function)
+	{
+		const bool enabled = getAdcEnabled();
+		ADC{{ per }}->CR2 &= ~ADC_CR2_ADON;
+		function();
+		if (enabled) enable();
+	}
+%% endif
 };
 
 } // namespace platform

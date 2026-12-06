@@ -325,4 +325,13 @@ AmnbMessageTest::testActionError()
 		TEST_ASSERT_TRUE(msg.get<Error>() != nullptr);
 		TEST_ASSERT_EQUALS(*msg.get<Error>(), Error::WrongArgumentSize);
 	}
+	{
+		// a too short argument is a system error too
+		AmnbTestAction arg_action{1, [](const uint32_t&) {}};
+		Message request(8, 1, 2, Type::Request);
+		const Message msg = arg_action.call(request);
+		TEST_ASSERT_EQUALS(msg.type(), Type::Error);
+		TEST_ASSERT_TRUE(msg.get<Error>() != nullptr);
+		TEST_ASSERT_EQUALS(*msg.get<Error>(), Error::WrongArgumentSize);
+	}
 }

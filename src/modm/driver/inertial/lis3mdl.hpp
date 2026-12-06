@@ -85,10 +85,12 @@ public:
 		Rate_20_Hz = 0x14,		///< 20 Hz
 		Rate_40_Hz = 0x18,		///< 40 Hz
 		Rate_80_Hz = 0x1C,		///< 80 Hz
-		Rate_115_Hz = 0x62,		///< 115 Hz
+		Rate_155_Hz = 0x62,		///< 155 Hz
 		Rate_300_Hz = 0x42,		///< 300 Hz
-		Rate_569_Hz = 0x22,		///< 560 Hz
+		Rate_560_Hz = 0x22,		///< 560 Hz
 		Rate_1000_Hz = 0x02,	///< 1000 Hz
+		Rate_115_Hz [[deprecated("Use Rate_155_Hz")]] = Rate_155_Hz,
+		Rate_569_Hz [[deprecated("Use Rate_560_Hz")]] = Rate_560_Hz,
 	};
 	using DataRate_t = modm::Configuration<Control1_t, DataRate, Bit6 | Bit5 | Bit4 | Bit3 | Bit2 | Bit1>;
 
@@ -99,7 +101,7 @@ public:
 		LowPower = 0x00,			//< 1000 Hz
 		MediumPerformance = 0x01,	//< 560 Hz
 		HighPerformance = 0x02,		//< 300 Hz
-		UltraHighPerformance = 0x03 //< 115 Hz
+		UltraHighPerformance = 0x03 //< 155 Hz
 	};
 	//This is the definition of the Highspeed modes for the Y and X axes. Z axis is in register 4
 	using HighSpeedModes_t = modm::Configuration<Control1_t, HighSpeedModes, 0b11, 5>;

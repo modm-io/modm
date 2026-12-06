@@ -30,7 +30,7 @@ struct lsm303a
 	enum class
 	Register : uint8_t
 	{
-		WHO_AM_I = 0x0F,	///< Contains 0x33
+		WHO_AM_I = 0x0F,	///< Contains 0x33 on the LSM303AGR, reserved on the LSM303DLHC
 
 		CTRL1 = 0x20,		///< Control register 1: rw, 0x07
 		CTRL2 = 0x21,		///< Control register 2: rw
@@ -341,8 +341,7 @@ public:
 		int16_t inline
 		getData(uint8_t index)
 		{
-			int16_t *rData = reinterpret_cast<int16_t*>(data);
-			return (modm::fromLittleEndian(rData[index]) >> 4);
+			return int16_t(data[2*index+1] << 8 | data[2*index]) >> 4;
 		}
 
 		// data 0-5 = xl,xh,yl,yh,zl,zh

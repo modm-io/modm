@@ -131,8 +131,7 @@ public:
 		int16_t inline getWord()
 		{
 			static_assert(Offset < sizeof data);
-			const auto value = reinterpret_cast<int16_t *>(data + Offset);
-			return modm::fromLittleEndian(*value);
+			return int16_t(data[Offset+1] << 8 | data[Offset]);
 		}
 	};
 };

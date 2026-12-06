@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <modm/architecture/interface/fiber.hpp>
 #include <modm/architecture/interface/i2c_device.hpp>
 #include <modm/math/utils.hpp>
 
@@ -291,6 +292,7 @@ public:
 	bool
 	configureContinuousMode(uint8_t frequency, Bandwidth bandwidth=Bandwidth::Ms2_0)
 	{
+		rb(Register::ODR) = frequency;
 		if (not write(Register::ODR, frequency))
 			return false;
 		if (not update(Register::InternalControl1, Register_t(i(bandwidth))))
@@ -302,7 +304,7 @@ public:
 
 public:
 	Data& getData() { return data; }
-	Status1_t getStatus1() { return Status1(rb(Register::Status1)); }
+	Status1_t getStatus1() { uint8_t value{}; read(Register::Status1, value); return Status1_t(value); }
 	uint8_t getOutputDataRate() { return rb(Register::ODR); }
 	Control0_t getControl0() { return Control0_t(rb(Register::InternalControl0)); }
 	Control1_t getControl1() { return Control1_t(rb(Register::InternalControl1)); }
@@ -322,7 +324,16 @@ public:
 	update(Register reg, Register_t setMask, Register_t clearMask = Register_t(0))
 	{
 		rb(reg) = (rb(reg) & ~clearMask.value) | setMask.value;
-		return write(reg, rb(reg));
+		const bool success = write(reg, rb(reg));
+		// forget the bits that clear themselves
+		if (reg == Register::InternalControl0) {
+			rb(reg) &= uint8_t(Control0::Auto_SR_en);
+		} else if (reg == Register::InternalControl1 and (rb(reg) & uint8_t(Control1::Sw_reset))) {
+			for (uint8_t &r : regBuffer) r = 0;
+			// the software reset takes 20 ms
+			modm::this_fiber::sleep_for(std::chrono::milliseconds(20));
+		}
+		return success;
 	}
 
 	bool

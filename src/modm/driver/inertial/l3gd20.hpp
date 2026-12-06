@@ -286,8 +286,7 @@ public:
 		int16_t inline
 		getData(uint8_t index)
 		{
-			int16_t *rData = reinterpret_cast<int16_t*>(data);
-			return modm::fromLittleEndian(rData[index]);
+			return int16_t(data[2*index+1] << 8 | data[2*index]);
 		}
 
 		// data 0-5 = xl,xh,yl,yh,zl,zh

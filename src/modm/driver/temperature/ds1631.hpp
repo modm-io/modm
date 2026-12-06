@@ -161,7 +161,11 @@ public:
 
 	bool
 	reset()
-	{ return writeCommand(Command::SoftwareReset); }
+	{
+		if (not writeCommand(Command::SoftwareReset) or not initialize()) return false;
+		// the software POR stops conversions, continuous mode needs a restart
+		return config.any(Config::OneShot) or startConversion();
+	}
 
 
 	inline Data&

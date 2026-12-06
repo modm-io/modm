@@ -84,7 +84,7 @@ struct SystemClock
 	static constexpr uint32_t Usart1 = Apb2;
 
 	// Peripherals on APB3
-	static constexpr uint32_t LpUart1 = Apb3;
+	static constexpr uint32_t Lpuart1 = Apb3;
 	static constexpr uint32_t I2c3 = Apb3;
 	static constexpr uint32_t I2c4 = Apb3;
 	static constexpr uint32_t LpTimer1 = Apb3;

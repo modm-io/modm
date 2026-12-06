@@ -85,7 +85,7 @@ struct SystemClock
 	static constexpr uint32_t Fdcan1 = Hse;
 
 	// Peripherals on APB3
-	static constexpr uint32_t LpUart1 = Apb3;
+	static constexpr uint32_t Lpuart1 = Apb3;
 
 	// Timer Clocks
 	static constexpr uint32_t Apb1Timer = Apb1 * 1;

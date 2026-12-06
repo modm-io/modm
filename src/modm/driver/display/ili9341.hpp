@@ -298,7 +298,7 @@ private:
 
 	Orientation orientation{Orientation::Landscape0};
 
-	uint8_t buffer[BufferSize * 2]{0};
+	alignas(uint16_t) uint8_t buffer[BufferSize * 2]{0};
 };
 
 } // namespace modm

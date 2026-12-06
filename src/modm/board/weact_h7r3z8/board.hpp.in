@@ -89,7 +89,7 @@ struct SystemClock
 	static constexpr uint32_t Uart5 = Apb1;
 	static constexpr uint32_t Uart7 = Apb1;
 	static constexpr uint32_t Uart8 = Apb1;
-	static constexpr uint32_t LpUart1 = Apb4;
+	static constexpr uint32_t Lpuart1 = Apb4;
 
 	static constexpr uint32_t I2c1 = Apb1;
 	static constexpr uint32_t I2c2 = Apb1;
