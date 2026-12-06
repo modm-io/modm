@@ -26,12 +26,10 @@ template<typename I2cMaster>
 bool
 modm::Tcs3414<I2cMaster>::writeRegister(RegisterAddress address, uint8_t value)
 {
-	buffer[0] =	0x80 |				// write command
-				0x40 |				// with SMB read/write block protocol
+	buffer[0] =	0x80 |				// write command with byte protocol
 				uint8_t(address);	// at this address
-	buffer[1] = 1;	// byte count
-	buffer[2] = value;
-	return I2cDevice<I2cMaster>::write(buffer, 3);
+	buffer[1] = value;
+	return I2cDevice<I2cMaster>::write(buffer, 2);
 }
 
 template<typename I2cMaster>

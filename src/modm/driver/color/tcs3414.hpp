@@ -114,12 +114,12 @@ struct tcs3414
 		// Data registers
 		DATA1LOW				= 0x10,	///< Low byte of ADC green channel
 		DATA1HIGH				= 0x11,	///< High byte of ADC green channel
-		DATA2LOW				= 0x12,	///< Low byte of ADC green channel
-		DATA2HIGH				= 0x13,	///< High byte of ADC green channel
-		DATA3LOW				= 0x14,	///< Low byte of ADC green channel
-		DATA3HIGH				= 0x15,	///< High byte of ADC green channel
-		DATA4LOW				= 0x16,	///< Low byte of ADC green channel
-		DATA5HIGH				= 0x17	///< High byte of ADC green channel
+		DATA2LOW				= 0x12,	///< Low byte of ADC red channel
+		DATA2HIGH				= 0x13,	///< High byte of ADC red channel
+		DATA3LOW				= 0x14,	///< Low byte of ADC blue channel
+		DATA3HIGH				= 0x15,	///< High byte of ADC blue channel
+		DATA4LOW				= 0x16,	///< Low byte of ADC clear channel
+		DATA4HIGH				= 0x17	///< High byte of ADC clear channel
 	};
 
 
@@ -150,7 +150,8 @@ struct tcs3414
 		getValue(uint8_t index)
 		{ return modm::fromLittleEndian(reinterpret_cast<uint16_t*>(data+2)[index]); }
 
-		// [2B-alignment, read-byte-count], green, red, blue, clear
+		// [2B-alignment], green, red, blue, clear
+		// I2C block reads have no byte count, only the SMBus TCS3404 sends one
 		uint8_t data[2 + sizeof(uint16_t) * 4];
 		template<class I2cMaster> friend class Tcs3414;
 	};
@@ -199,7 +200,7 @@ public:
 	/// Read current samples of ADC conversions for all channels.
 	bool
 	readColor()
-	{ return readRegisters(RegisterAddress::DATA1LOW, data.data+1, sizeof(data.data)-1); }
+	{ return readRegisters(RegisterAddress::DATA1LOW, data.data+2, sizeof(data.data)-2); }
 
 public:
 	bool
