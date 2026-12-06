@@ -327,10 +327,18 @@ public:
 	{
 		uint32_t flags = TIM{{ id }}->CR2;
 		channel -= 1;
-		flags &= ~((static_cast<uint32_t>(OutputIdleState::Set) << (channel * 2))
-				| (static_cast<uint32_t>(OutputIdleState::Set) << (channel * 2 + 1)));
-		flags |= (static_cast<uint32_t>(idle)   << (channel * 2));
-		flags |= (static_cast<uint32_t>(idle_n) << (channel * 2 + 1));
+		flags &= ~(static_cast<uint32_t>(OutputIdleState::Set) << (channel * 2));
+		flags |= (static_cast<uint32_t>(idle) << (channel * 2));
+		// OISxN only exists for channels with a complementary output, the other bits are reserved
+#ifdef TIM_CR2_OIS4N
+		if (channel < 4)
+#else
+		if (channel < 3)
+#endif
+		{
+			flags &= ~(static_cast<uint32_t>(OutputIdleState::Set) << (channel * 2 + 1));
+			flags |= (static_cast<uint32_t>(idle_n) << (channel * 2 + 1));
+		}
 		TIM{{ id }}->CR2 = flags;
 	}
 
@@ -533,7 +541,8 @@ public:
 		if(channel <= 4) {
 			*(&TIM{{ id }}->CCR1 + (channel - 1)) = value;
 		} else if(channel == 5) {
-			TIM{{ id }}->CCR5 = value;
+			// keep the group channel 5 bits GC5C1..3
+			TIM{{ id }}->CCR5 = (TIM{{ id }}->CCR5 & ~TIM_CCR5_CCR5) | value;
 		} else if(channel == 6) {
 			TIM{{ id }}->CCR6 = value;
 		}
