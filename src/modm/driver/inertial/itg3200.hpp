@@ -59,7 +59,7 @@ protected:
 		FS_SEL1 = Bit4,
 		FS_SEL0 = Bit3,
 		FS_SEL_Mask = Bit4 | Bit3,
-		FullScale = FS_SEL0,
+		FullScale = FS_SEL1 | FS_SEL0,	///< FS_SEL=3: ±2000°/s, the only valid range
 
 		DLPF_CFG2 = Bit2,
 		DLPF_CFG1 = Bit1,
@@ -194,7 +194,7 @@ template < typename I2cMaster >
 class Itg3200 : public itg3200, public modm::I2cDevice< I2cMaster >
 {
 public:
-	/// Constructor, requires an itg3200::Data object, sets address to default of 0x68 (AD0 low: 0x69)
+	/// Constructor, requires an itg3200::Data object, sets address to default of 0x68 (AD0 high: 0x69)
 	constexpr Itg3200(Data &data, uint8_t address=0x68);
 
 
