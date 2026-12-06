@@ -160,8 +160,8 @@ public:
 
 	private:
 		uint8_t data[6];
-		uint8_t gain;
-		uint8_t resolution;	// in 10 LSB/Ga
+		uint8_t gain{0};
+		uint8_t resolution{0};	// in 10 LSB/Ga, set by configure() and setGain()
 
 		inline bool
 		isOverflow(uint8_t index)
@@ -176,6 +176,8 @@ public:
 		{
 			int16_t* rawData = reinterpret_cast<int16_t*>(data);
 			int16_t fieldValue = modm::fromBigEndian(rawData[index]);
+			// no gain configured yet
+			if (resolution == 0) return 0;
 			return fieldValue / (resolution * 10.f);
 		}
 	};
