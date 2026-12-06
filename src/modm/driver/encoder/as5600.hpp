@@ -130,8 +130,8 @@ struct as5600
 
 	enum class Burn : uint8_t
 	{
-		ANGLE = Bit3,  // Burn Angle data
-		CONFIG = Bit2  // Burn Config data
+		ANGLE = 0x80,  // Burn_Angle: ZPOS and MPOS
+		CONFIG = 0x40  // Burn_Setting: MANG and CONF
 	};
 
 	// @see datasheet page 21
@@ -164,8 +164,8 @@ public:
 	{
 		bool success = true;
 
-		/// The config registers span from 0x00 to 0x08
-		for (uint8_t reg = 0x00; reg < 0x08; reg += 2)
+		/// ZPOS, MPOS, MANG and CONF are 16-bit registers from 0x01 to 0x08
+		for (uint8_t reg = 0x01; reg < 0x09; reg += 2)
 		{
 			buffer[0] = reg;
 			buffer[1] = 0;
@@ -210,7 +210,7 @@ public:
 	}
 
   /// Permanently burn configurations
-	/// @warning As5600 can be burned only 3 times!
+	/// @warning Burn_Angle works at most 3 times, Burn_Setting only once!
 	bool
 	burn(Burn flags)
 	{
