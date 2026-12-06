@@ -325,8 +325,12 @@ public:
 	setOutputIdleState(uint32_t channel, OutputIdleState idle,
 							OutputIdleState idle_n = OutputIdleState::Reset)
 	{
-		uint32_t flags = TIM{{ id }}->CR2;
 		channel -= 1;
+#ifndef TIM_CR2_OIS5
+		// OIS5 and OIS6 only exist on timers with six channels, the bits are reserved otherwise
+		if (channel >= 4) return;
+#endif
+		uint32_t flags = TIM{{ id }}->CR2;
 		flags &= ~(static_cast<uint32_t>(OutputIdleState::Set) << (channel * 2));
 		flags |= (static_cast<uint32_t>(idle) << (channel * 2));
 		// OISxN only exists for channels with a complementary output, the other bits are reserved
