@@ -234,7 +234,7 @@ private:
 
 	// calculate the delay in microseconds needed to achieve the
 	// requested I2C frequency
-	static uint32_t delayTime;
+	static inline uint32_t delayTime{3};
 
 	/// a fiber runs a transaction in start(), even while it waits for clock stretching
 	static inline bool running{false};
@@ -254,15 +254,15 @@ private:
 			::MODM_I2C_TRACE(traceInstance(), 0xff, FAILURE, uint8_t(error), 0xff);
 #endif
 	}
-	static modm::I2cTransaction *transactionObject;
-	static Error errorState;
-	static modm::I2c::ConfigurationHandler configuration;
+	static inline modm::I2cTransaction *transactionObject{nullptr};
+	static inline Error errorState{Error::NoError};
+	static inline modm::I2c::ConfigurationHandler configuration{nullptr};
 	static inline ResetDevices busReset{ResetDevices::NoReset};
 	static inline std::chrono::milliseconds stretchTimeout{100};
 
-	static modm::I2cTransaction::Starting starting;
-	static modm::I2cTransaction::Writing writing;
-	static modm::I2cTransaction::Reading reading;
+	static inline modm::I2cTransaction::Starting starting{0, modm::I2c::OperationAfterStart::Stop};
+	static inline modm::I2cTransaction::Writing writing{nullptr, 0, modm::I2c::OperationAfterWrite::Stop};
+	static inline modm::I2cTransaction::Reading reading{nullptr, 0, modm::I2c::OperationAfterRead::Stop};
 };
 
 } // namespace platform
