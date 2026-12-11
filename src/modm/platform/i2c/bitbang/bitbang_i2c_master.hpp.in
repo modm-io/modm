@@ -34,12 +34,24 @@ namespace platform
 /**
  * Software emulation of a I2C master implementation
  *
+ * By default the transaction yields to the other fibers before every byte, so
+ * that bit banging does not block them for a whole transfer. Their turn draws
+ * out the transfer with SCL low between two bytes, which some devices do not
+ * tolerate: they give up on a transfer that takes too long and release SDA.
+ * With `YieldPerByte = false` a transfer only yields while a device stretches
+ * the clock for longer than about 1 ms, so it blocks the other fibers for its
+ * whole duration, but keeps its timing however long they take.
+ *
+ * @tparam	YieldPerByte	`true` to yield before every byte, `false` to busy
+ *							wait for the whole transfer.
+ *
  * @ingroup	modm_platform_i2c_bitbang
  * @author	Niklas Hauser
  * @see		gpio
  */
 template< class Scl,
-		  class Sda >
+		  class Sda,
+		  bool YieldPerByte = true >
 class BitBangI2cMaster : public modm::I2cMaster
 {
 %% if target.platform in ["avr", "rp"]
