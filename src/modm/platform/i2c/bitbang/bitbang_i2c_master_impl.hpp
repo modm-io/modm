@@ -20,10 +20,10 @@
 #endif
 #include <modm/architecture/interface/fiber.hpp>
 
-template <class Scl, class Sda>
+template <class Scl, class Sda, bool YieldPerByte>
 template< class SystemClock, modm::baudrate_t baudrate, modm::percent_t tolerance >
 void
-modm::platform::BitBangI2cMaster<Scl, Sda>::initialize()
+modm::platform::BitBangI2cMaster<Scl, Sda, YieldPerByte>::initialize()
 {
 	delayTime = 250'000'000ul / baudrate;
 	if (delayTime == 0) delayTime = 1;
@@ -32,15 +32,15 @@ modm::platform::BitBangI2cMaster<Scl, Sda>::initialize()
 	SDA::set();
 }
 
-template <class Scl, class Sda>
+template <class Scl, class Sda, bool YieldPerByte>
 template <class... Signals>
 void
-modm::platform::BitBangI2cMaster<Scl, Sda>::connect(PullUps pullups, ResetDevices reset)
+modm::platform::BitBangI2cMaster<Scl, Sda, YieldPerByte>::connect(PullUps pullups, ResetDevices reset)
 {
 	using Connector = GpioConnector<Peripheral::BitBang, Signals...>;
-	static_assert(sizeof...(Signals) == 2, "BitBangI2cMaster<Scl, Sda>::connect() requires one Scl and one Sda signal!");
+	static_assert(sizeof...(Signals) == 2, "BitBangI2cMaster<Scl, Sda, YieldPerByte>::connect() requires one Scl and one Sda signal!");
 	static_assert(Connector::template Contains<SCL> and Connector::template Contains<SDA>,
-				  "BitBangI2cMaster<Scl, Sda> can only connect to the same Scl and Sda signals of the declaration!");
+				  "BitBangI2cMaster<Scl, Sda, YieldPerByte> can only connect to the same Scl and Sda signals of the declaration!");
 	const typename SCL::InputType input =
 		(pullups == PullUps::Internal) ? SCL::InputType::PullUp : SCL::InputType::Floating;
 
@@ -54,9 +54,9 @@ modm::platform::BitBangI2cMaster<Scl, Sda>::connect(PullUps pullups, ResetDevice
 	Connector::connect();
 }
 
-template <class Scl, class Sda>
+template <class Scl, class Sda, bool YieldPerByte>
 bool
-modm::platform::BitBangI2cMaster<Scl, Sda>::start(modm::I2cTransaction *transaction, ConfigurationHandler handler)
+modm::platform::BitBangI2cMaster<Scl, Sda, YieldPerByte>::start(modm::I2cTransaction *transaction, ConfigurationHandler handler)
 {
 	// only one transaction at a time: start() runs it to the end, also from another fiber
 	// that calls start() while this one waits for clock stretching
@@ -79,9 +79,9 @@ modm::platform::BitBangI2cMaster<Scl, Sda>::start(modm::I2cTransaction *transact
 	return true;
 }
 
-template <class Scl, class Sda>
+template <class Scl, class Sda, bool YieldPerByte>
 void
-modm::platform::BitBangI2cMaster<Scl, Sda>::run()
+modm::platform::BitBangI2cMaster<Scl, Sda, YieldPerByte>::run()
 {
 	bool restart = false;
 	while (true)
@@ -143,9 +143,9 @@ modm::platform::BitBangI2cMaster<Scl, Sda>::run()
 	finish(Error::NoError);
 }
 
-template <class Scl, class Sda>
+template <class Scl, class Sda, bool YieldPerByte>
 void
-modm::platform::BitBangI2cMaster<Scl, Sda>::finish(Error error)
+modm::platform::BitBangI2cMaster<Scl, Sda, YieldPerByte>::finish(Error error)
 {
 	// reset() has already detached the transaction
 	if (aborted) return;
@@ -160,9 +160,9 @@ modm::platform::BitBangI2cMaster<Scl, Sda>::finish(Error error)
 }
 
 // ----------------------------------------------------------------------------
-template <class Scl, class Sda>
+template <class Scl, class Sda, bool YieldPerByte>
 void
-modm::platform::BitBangI2cMaster<Scl, Sda>::reset()
+modm::platform::BitBangI2cMaster<Scl, Sda, YieldPerByte>::reset()
 {
 	// also after an error that left the bus without its STOP (a device held SCL too long)
 	const Cut cut = (state == State::Read) ? Cut::Read : Cut::Write;
@@ -182,9 +182,9 @@ modm::platform::BitBangI2cMaster<Scl, Sda>::reset()
 	clearBus(cut);
 }
 
-template <class Scl, class Sda>
+template <class Scl, class Sda, bool YieldPerByte>
 bool
-modm::platform::BitBangI2cMaster<Scl, Sda>::clearBus(Cut cut)
+modm::platform::BitBangI2cMaster<Scl, Sda, YieldPerByte>::clearBus(Cut cut)
 {
 	if (busReset != ResetDevices::NoReset)
 	{
@@ -196,9 +196,9 @@ modm::platform::BitBangI2cMaster<Scl, Sda>::clearBus(Cut cut)
 
 // ----------------------------------------------------------------------------
 // MARK: - error handling
-template <class Scl, class Sda>
+template <class Scl, class Sda, bool YieldPerByte>
 void
-modm::platform::BitBangI2cMaster<Scl, Sda>::error(Error error)
+modm::platform::BitBangI2cMaster<Scl, Sda, YieldPerByte>::error(Error error)
 {
 	// reset() has already detached the transaction and owns the bus
 	if (aborted) return;
@@ -215,9 +215,9 @@ modm::platform::BitBangI2cMaster<Scl, Sda>::error(Error error)
 
 // ----------------------------------------------------------------------------
 // MARK: - bus condition operations
-template <class Scl, class Sda>
+template <class Scl, class Sda, bool YieldPerByte>
 bool
-modm::platform::BitBangI2cMaster<Scl, Sda>::startCondition()
+modm::platform::BitBangI2cMaster<Scl, Sda, YieldPerByte>::startCondition()
 {
 	// release data line
 	SDA::set();
@@ -243,9 +243,9 @@ modm::platform::BitBangI2cMaster<Scl, Sda>::startCondition()
 	return true;
 }
 
-template <class Scl, class Sda>
+template <class Scl, class Sda, bool YieldPerByte>
 bool
-modm::platform::BitBangI2cMaster<Scl, Sda>::stopCondition()
+modm::platform::BitBangI2cMaster<Scl, Sda, YieldPerByte>::stopCondition()
 {
 	// pull down both lines
 	SCL::reset();
@@ -265,9 +265,9 @@ modm::platform::BitBangI2cMaster<Scl, Sda>::stopCondition()
 	return SDA::read() == modm::Gpio::High;
 }
 
-template <class Scl, class Sda>
+template <class Scl, class Sda, bool YieldPerByte>
 bool
-modm::platform::BitBangI2cMaster<Scl, Sda>::sclSetAndWait()
+modm::platform::BitBangI2cMaster<Scl, Sda, YieldPerByte>::sclSetAndWait()
 {
 	SCL::set();
 	// short clock stretching is busy waited for about 1 ms, since switching
@@ -286,11 +286,11 @@ modm::platform::BitBangI2cMaster<Scl, Sda>::sclSetAndWait()
 
 // ----------------------------------------------------------------------------
 // MARK: - byte operations
-template <class Scl, class Sda>
+template <class Scl, class Sda, bool YieldPerByte>
 bool
-modm::platform::BitBangI2cMaster<Scl, Sda>::write(uint8_t data, State next)
+modm::platform::BitBangI2cMaster<Scl, Sda, YieldPerByte>::write(uint8_t data, State next)
 {
-	modm::this_fiber::yield();
+	if constexpr (YieldPerByte) modm::this_fiber::yield();
 	if (aborted) return false;
 	const Action action = addressPhase ? Action::Address : Action::Write;
 
@@ -334,11 +334,11 @@ modm::platform::BitBangI2cMaster<Scl, Sda>::write(uint8_t data, State next)
 	return true;
 }
 
-template <class Scl, class Sda>
+template <class Scl, class Sda, bool YieldPerByte>
 bool
-modm::platform::BitBangI2cMaster<Scl, Sda>::read(uint8_t &data, bool ack)
+modm::platform::BitBangI2cMaster<Scl, Sda, YieldPerByte>::read(uint8_t &data, bool ack)
 {
-	modm::this_fiber::yield();
+	if constexpr (YieldPerByte) modm::this_fiber::yield();
 	if (aborted) return false;
 
 	// release data line
@@ -372,9 +372,9 @@ modm::platform::BitBangI2cMaster<Scl, Sda>::read(uint8_t &data, bool ack)
 
 // ----------------------------------------------------------------------------
 // MARK: - bit operations
-template <class Scl, class Sda>
+template <class Scl, class Sda, bool YieldPerByte>
 modm::I2cMaster::Error
-modm::platform::BitBangI2cMaster<Scl, Sda>::writeBit(bool bit)
+modm::platform::BitBangI2cMaster<Scl, Sda, YieldPerByte>::writeBit(bool bit)
 {
 	// set the data pin
 	SDA::set(bit);
@@ -393,9 +393,9 @@ modm::platform::BitBangI2cMaster<Scl, Sda>::writeBit(bool bit)
 	return stable ? Error::NoError : Error::ArbitrationLost;
 }
 
-template <class Scl, class Sda>
+template <class Scl, class Sda, bool YieldPerByte>
 modm::I2cMaster::Error
-modm::platform::BitBangI2cMaster<Scl, Sda>::readBit(uint8_t &data)
+modm::platform::BitBangI2cMaster<Scl, Sda, YieldPerByte>::readBit(uint8_t &data)
 {
 	// target sets data line
 	delay2();
