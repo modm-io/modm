@@ -93,7 +93,7 @@ table_zero(const uint64_t *const start, const uint64_t *const end)
 
 // ----------------------------------------------------------------------------
 // Called by Reset_Handler in reset_handler.s
-void __modm_startup(void)
+modm_cold void __modm_startup(void)
 {
 %% if enable_icache
 	SCB_EnableICache();
