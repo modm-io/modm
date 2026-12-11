@@ -21,23 +21,6 @@
 #include <modm/architecture/interface/fiber.hpp>
 
 template <class Scl, class Sda>
-uint32_t modm::platform::BitBangI2cMaster<Scl, Sda>::delayTime(3);
-
-template <class Scl, class Sda>
-modm::I2cTransaction *modm::platform::BitBangI2cMaster<Scl, Sda>::transactionObject(nullptr);
-template <class Scl, class Sda>
-modm::I2cMaster::Error modm::platform::BitBangI2cMaster<Scl, Sda>::errorState(modm::I2cMaster::Error::NoError);
-template <class Scl, class Sda>
-modm::I2c::ConfigurationHandler modm::platform::BitBangI2cMaster<Scl, Sda>::configuration(nullptr);
-
-template <class Scl, class Sda>
-modm::I2cTransaction::Starting modm::platform::BitBangI2cMaster<Scl, Sda>::starting(0, modm::I2c::OperationAfterStart::Stop);
-template <class Scl, class Sda>
-modm::I2cTransaction::Writing modm::platform::BitBangI2cMaster<Scl, Sda>::writing(nullptr, 0, modm::I2c::OperationAfterWrite::Stop);
-template <class Scl, class Sda>
-modm::I2cTransaction::Reading modm::platform::BitBangI2cMaster<Scl, Sda>::reading(nullptr, 0, modm::I2c::OperationAfterRead::Stop);
-
-template <class Scl, class Sda>
 template< class SystemClock, modm::baudrate_t baudrate, modm::percent_t tolerance >
 void
 modm::platform::BitBangI2cMaster<Scl, Sda>::initialize()
