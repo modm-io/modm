@@ -244,6 +244,33 @@ using Device = UsbHs;
 /// @}
 }
 
+namespace eth
+{
+/// @ingroup modm_board_nucleo_h723zg
+/// @{
+/// On-board LAN8742A address selected by the PHYAD0 strap.
+static constexpr uint32_t PhyAddress = 0;
+using RefClk = GpioA1;
+using Mdio = GpioA2;
+using Mdc = GpioC1;
+using CrsDv = GpioA7;
+using Rxd0 = GpioC4;
+using Rxd1 = GpioC5;
+using TxEn = GpioG11;
+using Txd0 = GpioG13;
+using Txd1 = GpioB13;
+
+/// Connects the RMII pins to the Ethernet MAC `Port`
+template< class Port >
+inline void
+connect()
+{
+	Port::template connect<RefClk::Refclk, Mdc::Mdc, Mdio::Mdio, CrsDv::Crsdv, TxEn::Txen,
+						  Txd0::Txd0, Txd1::Txd1, Rxd0::Rxd0, Rxd1::Rxd1>();
+}
+/// @}
+}
+
 namespace stlink
 {
 /// @ingroup modm_board_nucleo_h723zg

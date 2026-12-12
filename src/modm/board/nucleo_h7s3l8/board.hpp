@@ -65,6 +65,7 @@ struct SystemClock
 	static constexpr uint32_t Ahb3 = Hclk;
 	static constexpr uint32_t Ahb4 = Hclk;
 	static constexpr uint32_t Ahb5 = Hclk;
+	static constexpr uint32_t Eth = Ahb1;
 
 	// APB Buses - Max 150MHz
 	static constexpr uint32_t Apb1 = Hclk / 2;
@@ -204,6 +205,33 @@ namespace stlink
 using Tx = GpioOutputD8;
 using Rx = GpioInputD9;
 using Uart = BufferedUart<UsartHal3, UartTxBuffer<2048>>;
+/// @}
+}
+
+namespace eth
+{
+/// @ingroup modm_board_nucleo_h7s3l8
+/// @{
+/// On-board LAN8742A address selected by the PHYAD0 strap.
+static constexpr uint32_t PhyAddress = 0;
+using RefClk = GpioB6;
+using Mdio = GpioA2;
+using Mdc = GpioG6;
+using CrsDv = GpioA7;
+using Rxd0 = GpioG4;
+using Rxd1 = GpioG5;
+using TxEn = GpioG11;
+using Txd0 = GpioG13;
+using Txd1 = GpioG12;
+
+/// Connects the RMII pins to the Ethernet MAC `Port`
+template< class Port >
+inline void
+connect()
+{
+	Port::template connect<RefClk::Rmiirefclk, Mdc::Mdc, Mdio::Mdio, CrsDv::Rmiicrsdv, TxEn::Rmiitxen,
+						  Txd0::Rmiitxd0, Txd1::Rmiitxd1, Rxd0::Rmiirxd0, Rxd1::Rmiirxd1>();
+}
 /// @}
 }
 
