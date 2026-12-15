@@ -42,6 +42,7 @@ def prepare(module, options):
     module.depends(
         ":architecture:spi",
         ":math:units",
+        ":processing:resumable",
         ":ui:color")
     return options[":target"].identifier.platform == "stm32"
 
