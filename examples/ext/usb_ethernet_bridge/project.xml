@@ -1,0 +1,16 @@
+<library>
+  <extends>modm:nucleo-h563zi</extends>
+  <!-- <extends>modm:nucleo-h7s3l8</extends> -->
+  <options>
+    <option name="modm:ext:tinyusb:config">device.ncm</option>
+    <!-- Required for modm:nucleo-h7s3l8, its USB connector is on the OTG_HS port -->
+    <!-- <option name="modm:ext:tinyusb:device:port">hs</option> -->
+  </options>
+  <modules>
+    <module>modm:build:scons</module>
+    <module>modm:driver:lan8742a</module>
+    <module>modm:ext:tinyusb</module>
+    <module>modm:platform:eth</module>
+    <module>modm:processing:timer</module>
+  </modules>
+</library>

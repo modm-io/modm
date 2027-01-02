@@ -2,6 +2,7 @@
 #
 # Copyright (c) 2017, Fabian Greif
 # Copyright (c) 2018, Niklas Hauser
+# Copyright (c) 2026, Kaelin Laundry
 #
 # This file is part of the modm project.
 #
@@ -55,6 +56,10 @@ run-hosted-linux-arm64-tsan:
 run-hosted-darwin-arm64-tsan: export PATH := $(shell brew --prefix llvm@20)/bin:$(PATH)
 run-hosted-darwin-arm64-tsan:
 	$(call compile-test,hosted-tsan,run,-D":target=hosted-darwin-arm64" -D"modm:build:compiler=clang")
+run-hosted-lwip-linux:
+	$(call compile-test,hosted-lwip,run,-D":target=hosted-linux")
+run-hosted-lwip-windows:
+	$(call compile-test,hosted-lwip,run,-D":target=hosted-windows")
 
 
 compile-nucleo-f091rc_A:
@@ -142,6 +147,10 @@ compile-nucleo-h723zg-ubsan:
 run-nucleo-h723zg-ubsan:
 	$(call run-test,nucleo-h723zg-ubsan,size)
 
+compile-nucleo-h753zi-eth:
+	$(call compile-test,nucleo-h753zi-eth,size)
+run-nucleo-h753zi-eth:
+	$(call run-test,nucleo-h753zi-eth,size)
 
 compile-nucleo-l432kc:
 	$(call compile-test,nucleo-l432kc,size)
